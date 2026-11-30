@@ -49,6 +49,8 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
   const availableCount = (doors ?? []).filter((x) => x.state === 'available').length
   const openedSorted = useMemo(() => (doors ?? []).filter((x) => x.state === 'opened').map((x) => x.day), [doors])
   const openedCount = openedSorted.length
+  // Dias que se podem ver (já desbloqueados: abertos ou disponíveis), por ordem 1, 2, 3…
+  const unlockedDays = useMemo(() => (doors ?? []).filter((x) => x.surprise).map((x) => x.day).sort((a, b) => a - b), [doors])
 
   // ---------- Abrir / revelar ----------
   const reveal = useCallback(
@@ -104,14 +106,19 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
     }
   }, [])
 
+  /**
+   * Setas da janela: avançam/recuam pela ordem dos dias (1 → 2 → 3…), só por
+   * dias já desbloqueados — nunca para um dia fechado. Se o dia seguinte ainda
+   * não tinha sido aberto, abre-o (e conta como card aberta).
+   */
   const navigate = useCallback(
     (dir: -1 | 1) => {
       if (activeDay == null) return
-      const i = openedSorted.indexOf(activeDay)
-      const next = openedSorted[i + dir]
-      if (next) setActiveDay(next)
+      const i = unlockedDays.indexOf(activeDay)
+      const next = unlockedDays[i + dir]
+      if (next) reveal(next)
     },
-    [activeDay, openedSorted],
+    [activeDay, unlockedDays, reveal],
   )
 
   const toggleDemo = () => {
@@ -131,7 +138,7 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
   }
 
   const active = activeDay ? (byDay.get(activeDay)?.surprise ?? null) : null
-  const activeIdx = activeDay ? openedSorted.indexOf(activeDay) : -1
+  const activeIdx = activeDay ? unlockedDays.indexOf(activeDay) : -1
   const nothingYet = loaded && !demo && availableCount === 0 && openedCount === 0
 
   return (
@@ -241,11 +248,10 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
 
       <SurpriseModal
         surprise={active}
-        openedCount={openedCount}
         onClose={closeModal}
         onNavigate={navigate}
         canPrev={activeIdx > 0}
-        canNext={activeIdx >= 0 && activeIdx < openedSorted.length - 1}
+        canNext={activeIdx >= 0 && activeIdx < unlockedDays.length - 1}
       />
 
       <ConfirmDialog

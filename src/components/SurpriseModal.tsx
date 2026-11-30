@@ -6,7 +6,6 @@ import { ArrowIcon, CATEGORY_ICON, CloseIcon, Ornament } from './Icons'
 
 interface Props {
   surprise: Surprise | null
-  openedCount: number
   onClose: () => void
   onNavigate: (dir: -1 | 1) => void
   canPrev: boolean
@@ -37,10 +36,11 @@ function Burst() {
 
 /**
  * Janela modal com a surpresa do dia.
- * Fecha com o botão, com Esc ou clicando fora. Setas ← → navegam
- * entre as surpresas já descobertas.
+ * Fecha com o botão, com Esc ou clicando fora. As setas ← → (botões ou
+ * teclado) andam pela ordem dos dias — 1, 2, 3… — só pelos dias já
+ * desbloqueados; o contador mostra o dia atual (ex.: 3/26).
  */
-export function SurpriseModal({ surprise, openedCount, onClose, onNavigate, canPrev, canNext }: Props) {
+export function SurpriseModal({ surprise, onClose, onNavigate, canPrev, canNext }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -191,17 +191,19 @@ export function SurpriseModal({ surprise, openedCount, onClose, onNavigate, canP
                     type="button"
                     onClick={() => onNavigate(-1)}
                     disabled={!canPrev}
-                    aria-label="Surpresa anterior"
+                    aria-label="Dia anterior"
                     className="grid h-10 w-10 place-items-center rounded-full text-pine-deep transition hover:bg-pine-mist disabled:opacity-25 disabled:hover:bg-transparent"
                   >
                     <ArrowIcon dir="left" className="h-4 w-4" />
                   </button>
-                  <span className="px-1 text-xs font-medium tabular-nums text-pine-deep/50">{openedCount}/{ADVENT_DAYS}</span>
+                  <span className="px-1 text-xs font-medium tabular-nums text-pine-deep/50" data-testid="modal-position">
+                    {surprise.day}/{ADVENT_DAYS}
+                  </span>
                   <button
                     type="button"
                     onClick={() => onNavigate(1)}
                     disabled={!canNext}
-                    aria-label="Surpresa seguinte"
+                    aria-label="Dia seguinte"
                     className="grid h-10 w-10 place-items-center rounded-full text-pine-deep transition hover:bg-pine-mist disabled:opacity-25 disabled:hover:bg-transparent"
                   >
                     <ArrowIcon className="h-4 w-4" />
