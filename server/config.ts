@@ -13,7 +13,9 @@ const isProd = env.NODE_ENV === 'production' || isServerless
 function findDatabaseUrl(): string {
   if (env.DATABASE_URL) return env.DATABASE_URL
   if (env.POSTGRES_URL) return env.POSTGRES_URL
-  const keys = Object.keys(env).filter((k) => /(^|_)(DATABASE_URL|POSTGRES_URL)$/.test(k) && /^postgres(ql)?:\/\//.test(env[k] ?? ''))
+  const keys = Object.keys(env).filter(
+    (k) => /(^|_)(DATABASE_URL|POSTGRES_URL)$/.test(k) && !/^TEST_/.test(k) && /^postgres(ql)?:\/\//.test(env[k] ?? ''),
+  )
   keys.sort((a, b) => a.length - b.length)
   return keys.length ? env[keys[0]]! : ''
 }

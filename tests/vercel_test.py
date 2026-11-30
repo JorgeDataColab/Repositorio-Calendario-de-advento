@@ -20,7 +20,7 @@ def ok(c, m):
 
 
 def start(env_extra):
-    env = {k: v for k, v in os.environ.items() if k not in ("DATABASE_URL", "POSTGRES_URL", "NODE_ENV", "APP_FAKE_NOW")}
+    env = {k: v for k, v in os.environ.items() if not k.endswith(("DATABASE_URL", "POSTGRES_URL")) and k not in ("NODE_ENV", "APP_FAKE_NOW")}
     env.update({"VERCEL": "1", "NODE_ENV": "production"}, **env_extra)
     p = subprocess.Popen(["node", "tests/vercel_sim.mjs", str(PORT)], cwd=APP, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     out = ""
