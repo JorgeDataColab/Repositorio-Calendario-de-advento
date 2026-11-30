@@ -12,7 +12,7 @@ async function main() {
   await announceSetupToken()
   const server = createApp().listen(config.port, () => {
     const db = config.databaseUrl ? 'Postgres (DATABASE_URL)' : `PGlite em ${config.databasePath}`
-    console.log(`Calendário de Advento a correr em http://localhost:${config.port}  (base de dados: ${db})`)
+    console.log(`Calendário de Advento Data CoLAB a correr em http://localhost:${config.port}  (base de dados: ${db})`)
   })
 
   // Encerramento limpo

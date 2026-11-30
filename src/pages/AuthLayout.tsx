@@ -82,8 +82,8 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           />
         </div>
         <div className="relative mt-8 lg:mt-0">
-          <p className="mb-5 text-[11px] font-bold uppercase tracking-[0.3em] text-pine-mist/60 sm:text-xs">
-            Calendário de Advento 2026
+          <p className="mb-5 text-[11px] font-bold uppercase tracking-[0.2em] text-pine-mist/60 sm:text-xs sm:tracking-[0.3em]">
+            Calendário de Advento Data CoLAB 2026
           </p>
           <Headline size="panel" />
         </div>

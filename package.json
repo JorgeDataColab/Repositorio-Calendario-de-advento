@@ -50,5 +50,5 @@
   "engines": {
     "node": ">=20.6"
   },
-  "description": "Calendário de Advento 2026 privado: login, registo diário de entradas, classificação e painel de administração."
+  "description": "Calendário de Advento Data CoLAB 2026 privado: login, registo diário de entradas, classificação e painel de administração."
 }

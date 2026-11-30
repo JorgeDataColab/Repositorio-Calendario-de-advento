@@ -55,6 +55,8 @@ export const config = {
    * ALLOWED_EMAIL_DOMAINS=* aceita qualquer domínio.
    */
   allowedEmailDomains: domains(),
+  /** Data em que a janela do dia 1 abre (antecipada para 30 de novembro). */
+  day1UnlockDate: /^\d{4}-\d{2}-\d{2}$/.test(env.DAY1_UNLOCK_DATE ?? '') ? env.DAY1_UNLOCK_DATE! : '2026-11-30',
   /** Registo aberto: colaboradores criam a própria conta (sempre como colaborador). ALLOW_SIGNUP=false desliga. */
   allowSignup: env.ALLOW_SIGNUP !== 'false',
   staticDir: path.resolve(env.STATIC_DIR ?? './dist'),

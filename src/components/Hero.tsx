@@ -160,8 +160,8 @@ export function Hero() {
         transition={{ duration: 0.8, ease }}
         className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
       >
-        <p className="text-[13px] font-bold uppercase tracking-[0.32em] text-pine-deep sm:text-sm">
-          Calendário de Advento <span className="text-pine">2026</span>
+        <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-pine-deep sm:text-sm sm:tracking-[0.32em]">
+          Calendário de Advento Data CoLAB <span className="text-pine">2026</span>
         </p>
         <p className="text-sm text-pine-deep/60 sm:text-base">24 dias, 24 surpresas, um novo ano pela frente.</p>
       </motion.div>

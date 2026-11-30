@@ -1,4 +1,4 @@
-# Calendário de Advento 2026 — Data CoLAB
+# Calendário de Advento Data CoLAB 2026
 
 > «Um Natal tranquilo, mesas cheias e um 2027 com tudo o que ainda está por fazer. Obrigado por este ano connosco.»
 
@@ -80,7 +80,7 @@ Para verificar o estado da API e da base de dados, abre `https://<o-teu-dominio>
 - **Rotas protegidas no servidor:**
   - 401 sem sessão;
   - 403 para quem não é administrador.
-- **Janelas futuras:** o servidor nunca envia o conteúdo de uma janela futura. Um colaborador só abre o dia atual e os anteriores, no fuso de Lisboa.
+- **Janelas futuras:** o servidor nunca envia o conteúdo de uma janela futura. Um colaborador só abre o dia atual e os anteriores, no fuso de Lisboa. A janela do **dia 1 abre antecipadamente a 30 de novembro** (`DAY1_UNLOCK_DATE`).
 - **CSRF:** os pedidos que alteram dados têm de vir da mesma origem e ter corpo JSON.
 - **Tentativas de login:** os limites ficam guardados na base de dados, com uma janela de 15 minutos:
 

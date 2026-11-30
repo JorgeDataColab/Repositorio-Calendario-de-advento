@@ -35,10 +35,19 @@ export function adventDayFor(date: string): number | null {
   return y === ADVENT_YEAR && m === 12 && d >= 1 && d <= 24 ? d : null
 }
 
-/** Uma janela abre à meia-noite (fuso da app) do seu dia. */
+/**
+ * Data (AAAA-MM-DD, fuso da app) em que cada janela abre, à meia-noite.
+ * O dia 1 abre antecipadamente a 30 de novembro (DAY1_UNLOCK_DATE); os
+ * restantes abrem no próprio dia de dezembro.
+ */
+export function unlockDateFor(day: number): string {
+  if (day === 1) return config.day1UnlockDate
+  return `${ADVENT_YEAR}-12-${String(day).padStart(2, '0')}`
+}
+
+/** Um colaborador só abre as janelas cuja data de abertura já chegou. */
 export function isDayUnlocked(day: number, today: string): boolean {
-  const unlock = `${ADVENT_YEAR}-12-${String(day).padStart(2, '0')}`
-  return today >= unlock
+  return today >= unlockDateFor(day)
 }
 
 /** Lista de datas AAAA-MM-DD entre from e to (inclusive). */

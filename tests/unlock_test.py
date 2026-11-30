@@ -67,8 +67,11 @@ adm.post(f"{BASE}/admin/users", json={"name": "Colaborador", "email": "colab@dat
 p.send_signal(signal.SIGTERM); p.wait(5)
 
 # Em dezembro, Lisboa está em UTC+0.
-check("30 nov 23:59:59", "2026-11-30T23:59:59Z", 0)
+check("29 nov 23:59:59", "2026-11-29T23:59:59Z", 0)
+check("30 nov 00:00:00 (dia 1 abre antecipadamente)", "2026-11-30T00:00:00Z", 1)
+check("30 nov 23:59:59", "2026-11-30T23:59:59Z", 1)
 check("1 dez 00:00:00", "2026-12-01T00:00:00Z", 1)
+check("2 dez 00:00:00", "2026-12-02T00:00:00Z", 2)
 check("9 dez 23:59:59", "2026-12-09T23:59:59Z", 9)
 check("10 dez 00:00:00", "2026-12-10T00:00:00Z", 10)
 check("24 dez 08:00", "2026-12-24T08:00:00Z", 24)

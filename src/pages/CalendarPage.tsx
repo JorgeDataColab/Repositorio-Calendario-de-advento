@@ -222,7 +222,7 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
       </main>
 
       <footer className="relative z-10 mx-auto flex max-w-6xl flex-col gap-2 border-t border-pine-deep/10 px-5 py-8 text-xs text-pine-deep/50 sm:flex-row sm:justify-between sm:px-8">
-        <p>Calendário de Advento 2026 · O teu progresso fica guardado na tua conta.</p>
+        <p>Calendário de Advento Data CoLAB 2026 · O teu progresso fica guardado na tua conta.</p>
         <p className="flex gap-4">
           <button type="button" onClick={() => setPwOpen(true)} className="font-semibold text-pine-deep/70 underline-offset-4 hover:underline">
             Alterar palavra-passe

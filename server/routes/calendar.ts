@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { all, isoNow, run } from '../db.ts'
 import { requireUser } from '../lib/auth.ts'
-import { isDayUnlocked, localParts } from '../lib/time.ts'
+import { isDayUnlocked, localParts, unlockDateFor } from '../lib/time.ts'
 import { SURPRISES } from '../content/surprises.ts'
 import type { CalendarDoor, CalendarResponse } from '../../shared/types.ts'
 
@@ -59,7 +59,8 @@ calendarRouter.post('/doors/:day/open', async (req, res) => {
   const demo = user.role === 'admin' && req.body?.demo === true
   const { date } = localParts()
   if (!demo && !isDayUnlocked(day, date)) {
-    return res.status(403).json({ error: `Ainda não. Esta janela abre a ${day} de dezembro.` })
+    const [, m, d] = unlockDateFor(day).split('-').map(Number)
+    return res.status(403).json({ error: `Ainda não. Esta janela abre a ${d} de ${m === 11 ? 'novembro' : 'dezembro'}.` })
   }
   // Primeira abertura fica registada (pontos); reabrir depois de «Reiniciar» só a mostra outra vez.
   await run(
