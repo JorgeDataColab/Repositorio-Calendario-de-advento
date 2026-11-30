@@ -5,6 +5,7 @@ import { destroyUserSessions, requireAdmin } from '../lib/auth.ts'
 import { hashPassword } from '../lib/passwords.ts'
 import { ADVENT_YEAR, addDays, adventDayFor, dateRange, localParts } from '../lib/time.ts'
 import { dateSchema, newUserSchema, parse, passwordSchema, updateUserSchema } from '../lib/validation.ts'
+import { adventDayInfo } from '../../shared/calendarDays.ts'
 import type { AccessEntry, AdminUserRow, DailyPoint, Overview, RankingResponse, RankingRow, Role } from '../../shared/types.ts'
 
 /**
@@ -336,7 +337,8 @@ async function buildRanking(): Promise<RankingResponse> {
       entries: nEntries,
       cards: nCards,
       points: nEntries + nCards,
-      allDays: elapsedDays > 0 && days.slice(0, elapsedDays).every((d) => d.entered),
+      // «Todos os dias» = todos os dias ÚTEIS já decorridos (fins de semana e feriados não contam como falta)
+      allDays: elapsedDays > 0 && days.slice(0, elapsedDays).filter((d) => !adventDayInfo(d.day).nonWorking).every((d) => d.entered),
       days,
     }
   })
@@ -370,7 +372,7 @@ function sendCsv(res: Response, filename: string, lines: string[]) {
 
 adminRouter.get('/export/ranking.csv', async (_req, res) => {
   const { rows } = await buildRanking()
-  const header = ['Posição', 'Nome', 'Email', 'Pontos', 'Dias com entrada', 'Cards abertas', 'Todos os dias', ...Array.from({ length: 24 }, (_, i) => `Dia ${i + 1}`)]
+  const header = ['Posição', 'Nome', 'Email', 'Pontos', 'Dias com entrada', 'Cards abertas', 'Todos os dias úteis', ...Array.from({ length: 24 }, (_, i) => `Dia ${i + 1}`)]
   sendCsv(res, 'classificacao_advento_2026.csv', [
     header.map(csvCell).join(';'),
     ...rows.map((r) =>

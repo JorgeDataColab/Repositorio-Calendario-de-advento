@@ -9,6 +9,7 @@
 import { ApiError } from '../lib/api'
 import { SURPRISES } from '../../server/content/surprises'
 import type { AdminUserRow, CalendarDoor, RankingRow, Role } from '../../shared/types'
+import { adventDayInfo } from '../../shared/calendarDays'
 
 export const PREVIEW_TODAY = '2026-12-09'
 export const PREVIEW_ACCOUNTS = { password: 'Natal2026' }
@@ -330,7 +331,7 @@ export async function mockApi(path: string, method: string, body: unknown): Prom
         }))
         const entries = days.filter((d) => d.entered).length
         const cards = days.filter((d) => d.card).length
-        return { rank: 0, id: u.id, name: u.name, email: u.email, active: u.active, entries, cards, points: entries + cards, allDays: days.slice(0, elapsed).every((d) => d.entered), days }
+        return { rank: 0, id: u.id, name: u.name, email: u.email, active: u.active, entries, cards, points: entries + cards, allDays: days.slice(0, elapsed).filter((d) => !adventDayInfo(d.day).nonWorking).every((d) => d.entered), days }
       })
       rows.sort((x, y) => y.points - x.points || y.entries - x.entries || x.name.localeCompare(y.name, 'pt'))
       rows.forEach((row, i) => (row.rank = i > 0 && rows[i - 1].points === row.points ? rows[i - 1].rank : i + 1))

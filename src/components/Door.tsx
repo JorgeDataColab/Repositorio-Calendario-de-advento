@@ -2,6 +2,7 @@ import { motion, useAnimationControls, useReducedMotion } from 'framer-motion'
 import { useState } from 'react'
 import type { DoorState, Span } from '../lib/calendar'
 import { CATEGORY_LABEL, type Surprise } from '../../shared/types'
+import { adventDayInfo } from '../../shared/calendarDays'
 import { CATEGORY_ICON, LockIcon, Ornament } from './Icons'
 
 const SPAN_CLASS: Record<Span, string> = {
@@ -35,6 +36,9 @@ interface Props {
  */
 export function Door({ day, surprise, span, state, isToday, index, onReveal, onLocked }: Props) {
   const category = surprise?.category ?? 'desejo'
+  const info = adventDayInfo(day)
+  // etiqueta para fins de semana e feriados nacionais
+  const tag = info.holiday ? 'feriado' : info.weekend ? info.weekdayShort : null
   const title = surprise?.title ?? ''
   const panel = useAnimationControls()
   const shake = useAnimationControls()
@@ -63,12 +67,13 @@ export function Door({ day, surprise, span, state, isToday, index, onReveal, onL
     setOpening(false)
   }
 
+  const kind = info.holiday ? `, feriado (${info.holiday})` : info.weekend ? `, ${info.weekday}` : ''
   const label =
     state === 'locked'
-      ? `Dia ${day}, fechado até ${day} de dezembro`
+      ? `Dia ${day}${kind}, fechado`
       : state === 'available'
-        ? `Dia ${day}, disponível. Abrir surpresa`
-        : `Dia ${day}, aberto: ${title}`
+        ? `Dia ${day}${kind}, disponível. Abrir surpresa`
+        : `Dia ${day}${kind}, aberto: ${title}`
 
   const showPanel = state !== 'opened' || opening
 
@@ -99,7 +104,12 @@ export function Door({ day, surprise, span, state, isToday, index, onReveal, onL
           {(state === 'opened' || opening) && (
             <div className="flex h-full flex-col justify-between p-3 sm:p-4">
               <div className="flex items-start justify-between">
-                <span className="font-display text-xl leading-none text-pine-deep/45 sm:text-2xl">{day}</span>
+                <span className="flex items-center gap-1.5">
+                  <span className="font-display text-xl leading-none text-pine-deep/45 sm:text-2xl">{day}</span>
+                  {tag && (
+                    <span data-testid={`tag-${day}`} className="rounded-[5px] bg-gold/70 px-1.5 py-px text-[9px] font-bold uppercase tracking-[0.12em] text-pine-deep">{tag}</span>
+                  )}
+                </span>
                 <Icon className={`${big ? 'h-8 w-8' : 'h-5 w-5'} text-pine`} />
               </div>
               <div>
@@ -155,12 +165,23 @@ export function Door({ day, surprise, span, state, isToday, index, onReveal, onL
 
             <div className="relative flex h-full flex-col justify-between p-3 sm:p-4">
               <div className="flex items-center justify-between">
-                <span
-                  className={`text-[10px] font-semibold uppercase tracking-[0.2em] ${
-                    state === 'locked' ? 'text-pine-mist/45' : 'text-cream/80'
-                  }`}
-                >
-                  dez
+                <span className="flex items-center gap-1.5">
+                  <span
+                    className={`text-[10px] font-semibold uppercase tracking-[0.2em] ${
+                      state === 'locked' ? 'text-pine-mist/45' : 'text-cream/80'
+                    }`}
+                  >
+                    dez
+                  </span>
+                  {tag && (
+                    <span
+                      title={info.holiday ? `Feriado: ${info.holiday}` : 'Fim de semana'}
+                      data-testid={`tag-${day}`}
+                      className="rounded-[5px] bg-gold px-1.5 py-px text-[9px] font-bold uppercase tracking-[0.12em] text-pine-deep"
+                    >
+                      {tag}
+                    </span>
+                  )}
                 </span>
                 {state === 'locked' ? (
                   <LockIcon className="h-3.5 w-3.5 text-pine-mist/40" />

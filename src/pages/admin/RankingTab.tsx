@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { DownloadIcon, SearchIcon } from '../../components/Icons'
 import { api } from '../../lib/api'
 import type { RankingDay, RankingResponse, RankingRow } from '../../../shared/types'
+import { adventDayInfo } from '../../../shared/calendarDays'
 
 /**
  * Classificação dos colaboradores por pontos:
@@ -80,7 +81,7 @@ export function RankingTab({ notify }: { notify: (m: string) => void }) {
               <p className="relative mt-4 truncate font-semibold">{r.name}</p>
               <p className={`relative text-xs ${r.rank === 1 ? 'text-pine-mist/70' : 'text-pine-deep/55'}`}>
                 {r.entries} {r.entries === 1 ? 'dia' : 'dias'} · {r.cards} {r.cards === 1 ? 'card' : 'cards'}
-                {r.allDays && ' · todos os dias'}
+                {r.allDays && ' · todos os dias úteis'}
               </p>
             </motion.div>
           ))}
@@ -109,7 +110,7 @@ export function RankingTab({ notify }: { notify: (m: string) => void }) {
             onlyAll ? 'border-pine bg-pine text-cream' : 'border-pine-deep/15 hover:bg-pine-mist'
           }`}
         >
-          Entraram todos os dias
+          Entraram todos os dias úteis
           <span className={`rounded-full px-1.5 text-xs ${onlyAll ? 'bg-cream/20' : 'bg-pine-deep/10'}`}>{allDaysCount}</span>
         </button>
       </div>
@@ -124,14 +125,14 @@ export function RankingTab({ notify }: { notify: (m: string) => void }) {
               <th className="px-3 py-3 text-right">Pontos</th>
               <th className="px-3 py-3 text-right">Dias</th>
               <th className="px-3 py-3 text-right">Cards</th>
-              <th className="px-5 py-3">Participação dia a dia (1–24 dez)</th>
+              <th className="px-5 py-3">Participação dia a dia (1–24 dez · dourado = fim de semana/feriado)</th>
             </tr>
           </thead>
           <tbody>
             {visible.length === 0 && (
               <tr>
                 <td colSpan={6} className="px-5 py-8 text-center text-pine-deep/50">
-                  {onlyAll ? 'Ainda ninguém entrou em todos os dias.' : 'Sem resultados.'}
+                  {onlyAll ? 'Ainda ninguém entrou em todos os dias úteis.' : 'Sem resultados.'}
                 </td>
               </tr>
             )}
@@ -155,7 +156,7 @@ function RankRow({ r, elapsed }: { r: RankingRow; elapsed: number }) {
         <span className="block font-semibold">
           {r.name}
           {r.allDays && (
-            <span className="ml-2 whitespace-nowrap rounded-full bg-gold/25 px-2 py-0.5 text-[11px] font-semibold text-gold-ink">todos os dias</span>
+            <span className="ml-2 whitespace-nowrap rounded-full bg-gold/25 px-2 py-0.5 text-[11px] font-semibold text-gold-ink">todos os dias úteis</span>
           )}
           {!r.active && <span className="ml-2 text-[11px] font-semibold text-pine-deep/40">desativado</span>}
         </span>
@@ -185,6 +186,8 @@ function RankRow({ r, elapsed }: { r: RankingRow; elapsed: number }) {
 
 function DayCell({ d, future }: { d: RankingDay; future: boolean }) {
   const pts = Number(d.entered) + Number(d.card)
+  const info = adventDayInfo(d.day)
+  const kind = info.holiday ? ` · feriado (${info.holiday})` : info.weekend ? ` · ${info.weekday}` : ''
   const cls = future
     ? 'border border-dashed border-pine-deep/15 text-pine-deep/25'
     : d.entered && d.card
@@ -195,11 +198,15 @@ function DayCell({ d, future }: { d: RankingDay; future: boolean }) {
           ? 'bg-gold/30 text-gold-ink'
           : 'bg-pine-deep/[0.06] text-pine-deep/35'
   const title = future
-    ? `${d.day} dez · ainda não chegou`
-    : `${d.day} dez · ${d.entered ? 'entrou' : 'não entrou'} · ${d.card ? 'abriu a card' : 'card por abrir'} · ${pts} ${pts === 1 ? 'ponto' : 'pontos'}`
+    ? `${d.day} dez${kind} · ainda não chegou`
+    : `${d.day} dez${kind} · ${d.entered ? 'entrou' : 'não entrou'} · ${d.card ? 'abriu a card' : 'card por abrir'} · ${pts} ${pts === 1 ? 'ponto' : 'pontos'}`
   return (
-    <span title={title} className={`grid h-6 w-6 shrink-0 place-items-center rounded-[6px] text-[10px] font-semibold ${cls}`}>
-      {d.day}
+    <span className="flex shrink-0 flex-col items-center gap-[3px]">
+      <span title={title} className={`grid h-6 w-6 place-items-center rounded-[6px] text-[10px] font-semibold ${cls}`}>
+        {d.day}
+      </span>
+      {/* marca dourada por baixo dos fins de semana e feriados */}
+      <span className={`h-[3px] w-3 rounded-full ${info.nonWorking ? 'bg-gold' : 'bg-transparent'}`} />
     </span>
   )
 }
@@ -217,6 +224,9 @@ function Legend() {
       {item('bg-gold/30', 'Card aberta noutro dia (1 ponto)')}
       {item('bg-pine-deep/[0.06]', 'Não participou')}
       {item('border border-dashed border-pine-deep/20', 'Ainda não chegou')}
+      <span className="flex items-center gap-1.5">
+        <span className="h-[3px] w-3.5 rounded-full bg-gold" /> Fim de semana ou feriado (não conta como falta em «todos os dias úteis»)
+      </span>
     </div>
   )
 }

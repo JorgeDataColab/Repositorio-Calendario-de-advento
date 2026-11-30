@@ -120,6 +120,12 @@ Para verificar o estado da API e da base de dados, abre `https://<o-teu-dominio>
 - O registo é feito ao abrir o calendário. Também é feito quando o dia muda com a página aberta.
 - **Sessões** e **pessoas únicas** são contadas em separado.
 
+**Fins de semana e feriados**
+
+- Os fins de semana (5, 6, 12, 13, 19 e 20 de dezembro de 2026) e os feriados nacionais (1 e 8 de dezembro) estão assinalados a dourado no calendário e no painel (`shared/calendarDays.ts`).
+- As janelas desses dias, como todas as dos dias que já passaram, podem ser abertas mais tarde.
+- «Entraram todos os dias úteis» não conta os fins de semana e feriados como falta.
+
 **Classificação**
 
 - **1 ponto** por cada dia em que a pessoa entrou.

@@ -9,6 +9,7 @@ import type { AdminUserRow, Me, Overview } from '../../../shared/types'
 import { AccessChart } from './AccessChart'
 import { HistoryDialog, PasswordDialog, UserFormDialog } from './Dialogs'
 import { hm, longDate, pct, shortDate } from './format'
+import { dayInfo } from '../../../shared/calendarDays'
 
 type Tab = 'overview' | 'ranking' | 'users' | 'requests'
 type ResetRequest = { id: number; createdAt: string; userId: number; name: string; email: string }
@@ -175,7 +176,15 @@ function OverviewTab({ onPending }: { onPending: (n: number) => void }) {
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-2xl">Quem entrou</h2>
-            <p className="text-sm capitalize text-pine-deep/55">{longDate(attendance.date)}</p>
+            <p className="text-sm text-pine-deep/55">
+              <span className="capitalize">{longDate(attendance.date)}</span>
+              {dayInfo(attendance.date).holiday && (
+                <span className="ml-2 rounded bg-gold/30 px-1.5 py-0.5 text-xs font-semibold text-gold-ink">Feriado · {dayInfo(attendance.date).holiday}</span>
+              )}
+              {!dayInfo(attendance.date).holiday && dayInfo(attendance.date).weekend && (
+                <span className="ml-2 rounded bg-gold/30 px-1.5 py-0.5 text-xs font-semibold text-gold-ink">Fim de semana</span>
+              )}
+            </p>
           </div>
           <input type="date" aria-label="Dia" data-testid="attendance-date" className={dateInput} value={attendance.date} onChange={(e) => setDay(e.target.value || undefined)} />
         </div>

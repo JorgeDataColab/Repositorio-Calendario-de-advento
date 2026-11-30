@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef } from 'react'
 import { CATEGORY_LABEL, type Surprise } from '../../shared/types'
+import { adventDayInfo } from '../../shared/calendarDays'
 import { ArrowIcon, CATEGORY_ICON, CloseIcon, Ornament } from './Icons'
 
 interface Props {
@@ -111,7 +112,16 @@ export function SurpriseModal({ surprise, openedCount, onClose, onNavigate, canP
                     transition={{ delay: 0.2 }}
                     className="mb-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-pine-mist/80"
                   >
-                    {surprise.day} de dezembro
+                    {(() => {
+                      const info = adventDayInfo(surprise.day)
+                      return (
+                        <>
+                          {info.weekday}, {surprise.day} de dezembro
+                          {info.holiday && <span className="mt-1.5 block w-fit whitespace-nowrap rounded bg-gold px-1.5 py-px text-pine-deep">Feriado · {info.holiday}</span>}
+                          {!info.holiday && info.weekend && <span className="mt-1.5 block w-fit whitespace-nowrap rounded bg-gold px-1.5 py-px text-pine-deep">Fim de semana</span>}
+                        </>
+                      )
+                    })()}
                   </motion.p>
                   <motion.span
                     initial={{ opacity: 0, y: 20 }}

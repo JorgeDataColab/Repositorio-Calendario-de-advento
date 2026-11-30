@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { DailyPoint } from '../../../shared/types'
 import { longDate } from './format'
+import { dayInfo } from '../../../shared/calendarDays'
 
 /**
  * Evolução diária dos acessos.
@@ -52,6 +53,12 @@ export function AccessChart({ data, today, totalUsers }: { data: DailyPoint[]; t
           </g>
         )}
         {/* barras: utilizadores únicos */}
+        {/* fundo dourado suave nos fins de semana e feriados */}
+        {data.map((d, i) =>
+          dayInfo(d.date).nonWorking ? (
+            <rect key={`nw-${d.date}`} x={x(i) - step / 2} y={pad.t} width={step} height={ih} fill="#E5C87D" opacity={0.12} />
+          ) : null,
+        )}
         {data.map((d, i) => (
           <g key={d.date}>
             <rect
@@ -106,6 +113,8 @@ export function AccessChart({ data, today, totalUsers }: { data: DailyPoint[]; t
             {h.uniqueUsers} {h.uniqueUsers === 1 ? 'pessoa' : 'pessoas'} · {h.sessions} {h.sessions === 1 ? 'sessão' : 'sessões'}
           </p>
           {h.adventDay && <p className="text-gold">Dia {h.adventDay} do advento</p>}
+          {dayInfo(h.date).holiday && <p className="text-gold">Feriado · {dayInfo(h.date).holiday}</p>}
+          {!dayInfo(h.date).holiday && dayInfo(h.date).weekend && <p className="text-gold">Fim de semana</p>}
         </div>
       )}
 
@@ -118,6 +127,9 @@ export function AccessChart({ data, today, totalUsers }: { data: DailyPoint[]; t
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-3 w-3 rounded-[3px] bg-pine-deep" /> Hoje
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-3 w-3 rounded-[3px] bg-gold/40" /> Fim de semana / feriado
         </span>
       </div>
     </div>

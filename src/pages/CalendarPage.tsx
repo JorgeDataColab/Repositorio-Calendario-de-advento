@@ -158,7 +158,7 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
       <main className="relative z-10 mx-auto max-w-6xl px-5 pb-16 pt-10 sm:px-8 sm:pt-12">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-3xl text-pine-deep sm:text-4xl">As 24 janelas</h2>
-          <ul className="flex items-center gap-4 text-xs font-medium text-pine-deep/60">
+          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-pine-deep/60">
             <li className="flex items-center gap-1.5">
               <span className="h-3 w-3 rounded-[4px] bg-pine-deep" /> Fechada
             </li>
@@ -167,6 +167,9 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
             </li>
             <li className="flex items-center gap-1.5">
               <span className="h-3 w-3 rounded-[4px] border border-pine/30 bg-pine-mist" /> Aberta
+            </li>
+            <li className="flex items-center gap-1.5">
+              <span className="rounded-[4px] bg-gold px-1 text-[9px] font-bold uppercase text-pine-deep">sáb</span> Fim de semana / feriado
             </li>
           </ul>
         </div>
@@ -199,6 +202,11 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
             {error}
           </p>
         )}
+
+        <p className="mb-4 text-sm text-pine-deep/60" data-testid="weekend-note">
+          Fins de semana e feriados (1 e 8 de dezembro) estão assinalados a dourado. Não perdes nada: as janelas dos dias que já
+          passaram ficam sempre disponíveis para abrir quando voltares.
+        </p>
 
         <div
           data-testid="grid"
