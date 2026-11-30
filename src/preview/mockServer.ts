@@ -73,7 +73,7 @@ const dateRange = (from: string, to: string) => {
   for (let d = from; d <= to && out.length < 400; d = addDays(d, 1)) out.push(d)
   return out
 }
-const adventDay = (date: string) => (date >= '2026-12-01' && date <= '2026-12-26' ? Number(date.slice(8)) : null)
+const adventDay = (date: string) => (date >= '2026-12-01' && date <= '2026-12-28' ? Math.min(24, Number(date.slice(8))) : null)
 const nowTime = () => new Date().toTimeString().slice(0, 8)
 const fail = (status: number, msg: string, field?: string): never => {
   throw new ApiError(status, msg, field)
@@ -204,7 +204,7 @@ export async function mockApi(path: string, method: string, body: unknown): Prom
   if (p.startsWith('/admin')) {
     if (me().role !== 'admin') fail(403, 'Acesso reservado a administradores.')
     const from = q.get('from') || '2026-12-01'
-    const to = q.get('to') || '2026-12-26'
+    const to = q.get('to') || '2026-12-24'
     const pa = access.filter((a) => isUser(a.uid))
 
     if (p === '/admin/overview') {
