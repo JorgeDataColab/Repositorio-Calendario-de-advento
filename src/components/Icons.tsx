@@ -99,6 +99,7 @@ export const ArrowIcon = ({ className, strokeWidth, dir = 'right' }: P & { dir?:
 )
 
 export const CATEGORY_ICON: Record<Category, (p: P) => React.ReactElement> = {
+  boasvindas: StarIcon,
   humor: CupIcon,
   pausa: LeafIcon,
   criatividade: SparkIcon,

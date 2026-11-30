@@ -3,6 +3,7 @@
  */
 
 export type Category =
+  | 'boasvindas'
   | 'humor'
   | 'pausa'
   | 'criatividade'
@@ -20,6 +21,7 @@ export interface Surprise {
 }
 
 export const CATEGORY_LABEL: Record<Category, string> = {
+  boasvindas: 'Boas-vindas',
   humor: 'Humor de escritório',
   pausa: 'Pausa & bem-estar',
   criatividade: 'Criatividade',

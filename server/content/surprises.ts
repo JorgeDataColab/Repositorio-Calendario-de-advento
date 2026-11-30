@@ -8,17 +8,18 @@ import type { Surprise } from '../../shared/types.ts'
 export const SURPRISES: Surprise[] = [
   {
     day: 1,
-    category: 'humor',
-    title: 'Café primeiro',
-    message: 'Hoje a primeira reunião pode esperar. O café não.',
-    extra: { label: 'Desafio', text: 'Bebe-o sentado, com o portátil fechado. Cinco minutos chegam.' },
+    category: 'boasvindas',
+    title: 'Bem-vindo ao calendário',
+    message:
+      'Bem-vindo ao calendário do advento! Durante 24 dias há uma porta nova à tua espera. Umas vezes traz uma pausa, outras um desafio, outras só um sorriso. Hoje é feriado, por isso a primeira porta é fácil: não fazer nada urgente.',
+    extra: { label: 'Como funciona', text: 'Uma porta por dia, sem espreitar as seguintes. Os chocolates ficam por tua conta.' },
   },
   {
     day: 2,
     category: 'pausa',
-    title: 'Nem tudo é urgente',
-    message: 'Faz uma pausa. Nem tudo é urgente.',
-    extra: { label: 'Experimenta', text: 'Escolhe só três prioridades para hoje. O resto pode descansar até amanhã.' },
+    title: 'De volta, com calma',
+    message: 'Ontem foi feriado e hoje a caixa de entrada acha que é tudo para ontem. Não é. Nem tudo é urgente.',
+    extra: { label: 'Experimenta', text: 'Escreve num papel só três prioridades para hoje. O resto pode esperar pela porta de amanhã.' },
   },
   {
     day: 3,
@@ -38,16 +39,16 @@ export const SURPRISES: Surprise[] = [
   {
     day: 5,
     category: 'desafio',
-    title: 'Sem email às 18h',
-    message: 'Hoje o objetivo é terminar o dia sem mais um email às 18h.',
-    extra: { label: 'Dica', text: 'Agendar o envio para amanhã às 9h também conta como vitória.' },
+    title: 'Sem email ao sábado',
+    message: 'Hoje é sábado. O objetivo é chegar às 18h sem abrir o email.',
+    extra: { label: 'Dica', text: 'Se a vontade apertar, escreve o rascunho e agenda o envio para segunda às 9h. Também conta como vitória.' },
   },
   {
     day: 6,
     category: 'humor',
     title: '«Só uma pergunta rápida»',
-    message: '«Só uma pergunta rápida» — a frase mais longa do ano.',
-    extra: { label: 'Desafio', text: 'Hoje, a uma pergunta rápida responde com uma resposta rápida. Uma frase. Sem anexos.' },
+    message: '«Só uma pergunta rápida» é a frase mais longa do ano. Ao domingo, a resposta rápida é: «segunda-feira».',
+    extra: { label: 'Desafio', text: 'Silencia o chat do trabalho até amanhã de manhã.' },
   },
   {
     day: 7,
@@ -75,7 +76,7 @@ export const SURPRISES: Surprise[] = [
     day: 10,
     category: 'desafio',
     title: 'Um obrigado escrito',
-    message: 'Agradece a alguém por algo que fez por ti este ano. Por escrito. Sem «cc».',
+    message: 'Agradece a alguém, por escrito, por algo que fez por ti este ano.',
     extra: { label: 'Bónus', text: 'Sê específico. «Obrigado pela ajuda» é simpático; «obrigado por aquela terça-feira» é inesquecível.' },
   },
   {
@@ -89,15 +90,15 @@ export const SURPRISES: Surprise[] = [
     day: 12,
     category: 'humor',
     title: 'Podia ter sido um café',
-    message: 'Esta reunião podia ter sido um email. Este email podia ter sido um café.',
-    extra: { label: 'Desafio', text: 'Troca hoje uma troca de mensagens por uma conversa de cinco minutos.' },
+    message: 'Esta semana houve reuniões que podiam ter sido um email. Hoje é sábado, por isso só há cafés.',
+    extra: { label: 'Desafio', text: 'Liga a alguém de quem gostas em vez de mandares mensagem. Cinco minutos chegam.' },
   },
   {
     day: 13,
     category: 'pausa',
     title: 'Respirar em quadrado',
-    message: 'Inspira em quatro tempos. Segura quatro. Expira quatro. Espera quatro. Repete. Os relatórios aguardam.',
-    extra: { label: 'Quando usar', text: 'Antes de responder àquele email. Sim, esse.' },
+    message: 'Inspira em quatro tempos. Segura quatro. Expira quatro. Espera quatro. Repete. Os relatórios aguardam até segunda.',
+    extra: { label: 'Quando usar', text: 'Domingo à noite, quando a cabeça começar a planear a semana. Sim, nessa altura.' },
   },
   {
     day: 14,
