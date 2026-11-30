@@ -47,7 +47,16 @@ export function createApp() {
       await ready()
       res.json({ ok: true, database: 'ok' })
     } catch (e) {
-      res.status(503).json({ ok: false, database: (e as Error).message })
+      // Diagnóstico sem expor segredos: só os NOMES das variáveis relacionadas com a base de dados
+      const dbVars = Object.keys(process.env)
+        .filter((k) => /DATABASE|POSTGRES|^PG|NEON/i.test(k))
+        .sort()
+      res.status(503).json({
+        ok: false,
+        database: (e as Error).message,
+        environment: process.env.VERCEL_ENV ?? (config.isProd ? 'production' : 'development'),
+        databaseVariablesFound: dbVars,
+      })
     }
   })
   // Liga à base de dados (e aplica migrações) antes de qualquer pedido
