@@ -86,7 +86,18 @@ export function AuthLayout({ children }: { children: ReactNode }) {
 
       {/* Formulário */}
       <main className="flex items-start justify-center px-5 py-10 sm:px-10 sm:py-14 lg:items-center lg:py-12">
-        <div className="w-full max-w-[420px]">{children}</div>
+        <div className="w-full max-w-[420px]">
+          {/* Logótipo Data CoLAB (degradé original sobre fundo claro) */}
+          <img
+            src={`${import.meta.env.BASE_URL}datacolab-logo.svg`}
+            alt="Data CoLAB"
+            width={2045}
+            height={684}
+            className="mb-10 h-11 w-auto sm:mb-12 sm:h-12"
+            data-testid="datacolab-logo"
+          />
+          {children}
+        </div>
       </main>
     </div>
   )
