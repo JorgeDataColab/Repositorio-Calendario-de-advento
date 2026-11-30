@@ -14,7 +14,7 @@ const config = JSON.parse(fs.readFileSync(path.join(root, 'config.json'), 'utf8'
 const require = createRequire(import.meta.url)
 const fn = require(path.join(root, 'functions', 'api.func', 'index.cjs'))
 const port = Number(process.argv[2] ?? 3900)
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' }
+const types = { '.jpg': 'image/jpeg', '.png': 'image/png', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' }
 
 http
   .createServer((req, res) => {
@@ -47,7 +47,7 @@ http
         }
         p = dest
         const file = path.join(root, 'static', p)
-        res.writeHead(200, { ...headers, 'Content-Type': 'text/html' })
+        res.writeHead(200, { ...headers, 'Content-Type': 'text/html; charset=utf-8' })
         return fs.createReadStream(file).pipe(res)
       }
     }

@@ -147,6 +147,15 @@ Os administradores não entram nas estatísticas.
 
 **Recuperar palavra-passe:** o pedido aparece no separador **Pedidos de acesso** do painel. O administrador define aí uma nova palavra-passe.
 
+## Pré-visualização do link (imagem ao partilhar)
+
+Ao partilhar o endereço no Teams, WhatsApp, Slack, LinkedIn ou email, aparece um cartão com título, descrição e imagem.
+
+- A imagem é `public/og-image.jpg` (1200×630). Para a gerar de novo, edita `scripts/og/og-image.html` e corre `python3 scripts/og/render.py`.
+- As etiquetas `og:*` e `twitter:*` estão em `index.html`.
+- O endereço absoluto da imagem vem de `SITE_URL`. No Vercel, por omissão, vem do domínio de produção do projeto.
+- As aplicações guardam os cartões em cache. Se a imagem mudar, aumenta o `?v=` em `index.html`.
+
 ## Desenvolvimento
 
 ```bash

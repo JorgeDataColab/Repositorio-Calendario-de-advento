@@ -60,6 +60,12 @@ try:
     ok(idx.status_code == 200 and "<div id=\"root\">" in idx.text, "página inicial servida como estático")
     ok("Content-Security-Policy" in idx.headers and idx.headers.get("X-Robots-Tag") == "noindex, nofollow", "cabeçalhos de segurança + noindex no HTML")
     ok(requests.get(f"{URL}/qualquer/caminho").status_code == 200, "SPA: caminhos desconhecidos devolvem o index.html")
+    og = re.search(r'property="og:image" content="([^"]+)"', idx.text)
+    ok(og and og.group(1).startswith("https://") and og.group(1).split("?")[0].endswith("/og-image.jpg"), f"etiqueta og:image com URL absoluto ({og.group(1) if og else None})")
+    html = idx.content.decode("utf-8")
+    ok('og:title" content="Calendário de Advento Data CoLAB 2026"' in html and 'twitter:card" content="summary_large_image"' in html, "título e cartão grande para pré-visualização do link")
+    img = requests.get(f"{URL}/og-image.jpg")
+    ok(img.status_code == 200 and img.headers.get("content-type") == "image/jpeg" and 20_000 < len(img.content) < 300_000, f"imagem de pré-visualização publicada ({len(img.content)//1024} KB)")
     asset = [a for a in re.findall(r'/assets/[^"]+\.js', idx.text)][0]
     ok("immutable" in requests.get(URL + asset).headers.get("Cache-Control", ""), "assets com cache longa")
     r = requests.get(f"{URL}/api/nao-existe")
