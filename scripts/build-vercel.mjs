@@ -53,7 +53,6 @@ const security = {
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'same-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-  'X-Robots-Tag': 'noindex, nofollow',
   'Strict-Transport-Security': 'max-age=31536000',
   'Content-Security-Policy':
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
@@ -66,6 +65,14 @@ const config = {
     { src: '^/api$', dest: '/api' },
     // Cabeçalhos de segurança para tudo o resto
     { src: '^/(.*)$', headers: security, continue: true },
+    // noindex em tudo, menos na página inicial, na imagem de pré-visualização e no robots.txt:
+    // os leitores de pré-visualização (Teams, Outlook, LinkedIn…) ignoram páginas marcadas assim.
+    { src: '^/(?!$|index\\.html$|og-image\\.jpg$|robots\\.txt$).*$', headers: { 'X-Robots-Tag': 'noindex, nofollow' }, continue: true },
+    {
+      src: '^/og-image\\.jpg$',
+      headers: { 'Cache-Control': 'public, max-age=86400', 'Cross-Origin-Resource-Policy': 'cross-origin', 'Access-Control-Allow-Origin': '*' },
+      continue: true,
+    },
     { src: '^/assets/(.*)$', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }, continue: true },
     { handle: 'filesystem' },
     // SPA: qualquer outro caminho devolve o index.html

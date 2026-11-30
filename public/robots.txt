@@ -1,0 +1,5 @@
+# Só a página inicial e a imagem de pré-visualização são públicas (para o preview dos links).
+User-agent: *
+Allow: /$
+Allow: /og-image.jpg
+Disallow: /
