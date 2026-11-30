@@ -64,7 +64,7 @@ export function createApp() {
       res.status(503).json({
         error: config.databaseUrl
           ? 'Não foi possível ligar à base de dados. Tenta novamente dentro de momentos.'
-          : 'A base de dados ainda não está configurada (falta DATABASE_URL). Fala com o administrador.',
+          : 'A base de dados ainda não está configurada: falta a variável DATABASE_URL. No Vercel, liga uma base de dados em Storage → Neon e faz Redeploy.',
       })
     }
   })

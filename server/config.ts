@@ -9,6 +9,15 @@ const env = process.env
 const isServerless = Boolean(env.VERCEL)
 const isProd = env.NODE_ENV === 'production' || isServerless
 
+/** Procura o endereço do Postgres nas variáveis de ambiente (prefere ligações com pooling). */
+function findDatabaseUrl(): string {
+  if (env.DATABASE_URL) return env.DATABASE_URL
+  if (env.POSTGRES_URL) return env.POSTGRES_URL
+  const keys = Object.keys(env).filter((k) => /(^|_)(DATABASE_URL|POSTGRES_URL)$/.test(k) && /^postgres(ql)?:\/\//.test(env[k] ?? ''))
+  keys.sort((a, b) => a.length - b.length)
+  return keys.length ? env[keys[0]]! : ''
+}
+
 function domains(): string[] {
   const raw = env.ALLOWED_EMAIL_DOMAINS ?? (isProd ? 'datacolab.pt' : '')
   if (raw.trim() === '*') return []
@@ -22,8 +31,11 @@ export const config = {
   port: Number(env.PORT ?? 3000),
   isProd,
   isServerless,
-  /** Postgres (produção). No Vercel + Neon chega como DATABASE_URL ou POSTGRES_URL. */
-  databaseUrl: env.DATABASE_URL || env.POSTGRES_URL || '',
+  /**
+   * Postgres (produção). No Vercel + Neon chega como DATABASE_URL ou POSTGRES_URL,
+   * ou com o prefixo escolhido ao ligar a base de dados (ex.: STORAGE_DATABASE_URL).
+   */
+  databaseUrl: findDatabaseUrl(),
   /** Sem DATABASE_URL (desenvolvimento): pasta da base de dados embebida PGlite. */
   databasePath: path.resolve(env.DATABASE_PATH ?? './data/pglite'),
   /** Fuso horário usado para decidir "que dia é hoje" nos registos e no desbloqueio. */
