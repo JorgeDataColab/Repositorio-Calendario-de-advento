@@ -15,7 +15,7 @@ import {
   requireUser,
 } from '../lib/auth.ts'
 import { getDummyHash, hashPassword, verifyPassword } from '../lib/passwords.ts'
-import { loginSchema, parse, passwordSchema, setupSchema } from '../lib/validation.ts'
+import { loginSchema, parse, passwordSchema, registerSchema, setupSchema } from '../lib/validation.ts'
 import type { Role } from '../../shared/types.ts'
 
 export const authRouter = Router()
@@ -61,7 +61,40 @@ const safeEqual = (a: string, b: string) => {
 }
 
 authRouter.get('/setup/status', async (_req, res) => {
-  res.json({ needsSetup: !(await hasAdmin()) })
+  res.json({
+    needsSetup: !(await hasAdmin()),
+    signupEnabled: config.allowSignup,
+    allowedEmailDomains: config.allowedEmailDomains,
+  })
+})
+
+// ------------------------------------------------------------------
+// Registo próprio dos colaboradores
+// Qualquer pessoa com um email de um domínio permitido (@datacolab.pt) cria
+// a sua conta e entra logo — SEMPRE como colaborador. Só um administrador
+// pode depois promovê-la a administrador (ou desativá-la).
+// ------------------------------------------------------------------
+authRouter.post('/auth/register', async (req, res) => {
+  if (!config.allowSignup) return res.status(403).json({ error: 'O registo está fechado. Pede uma conta ao administrador.' })
+  if (!(await hasAdmin())) return res.status(409).json({ error: 'A plataforma ainda não foi configurada pelo administrador.' })
+  const limits = [{ key: `register:${req.ip}`, max: 20 }]
+  if (await isRateLimited(limits)) return res.status(429).json({ error: 'Demasiados registos a partir desta rede. Tenta de novo dentro de 15 minutos.' })
+  const data = parse(registerSchema, req.body, res)
+  if (!data) return
+  await recordFailure(limits) // conta registos por IP (limita abusos)
+  const t = isoNow()
+  const created = await one<{ id: number }>(
+    `INSERT INTO users (name, email, username, password_hash, role, active, signup, created_at, updated_at)
+     VALUES ($1, $2, NULL, $3, 'user', 1, 'self', $4, $4)
+     ON CONFLICT (email) DO NOTHING
+     RETURNING id`,
+    [data.name, data.email, await hashPassword(data.password), t],
+  )
+  if (!created) {
+    return res.status(409).json({ error: 'Já existe uma conta com este email. Inicia sessão ou usa «Esqueceste-te da palavra-passe?».', field: 'email' })
+  }
+  await createSession(res, req, created.id)
+  res.status(201).json({ user: { id: created.id, name: data.name, email: data.email, username: null, role: 'user' } })
 })
 
 authRouter.post('/setup', async (req, res) => {
@@ -79,8 +112,8 @@ authRouter.post('/setup', async (req, res) => {
   const t = isoNow()
   // Insere só se continuar a não haver administrador (evita dois pedidos simultâneos)
   const created = await one<{ id: number }>(
-    `INSERT INTO users (name, email, username, password_hash, role, active, created_at, updated_at)
-     SELECT $1, $2, $3, $4, 'admin', 1, $5, $5
+    `INSERT INTO users (name, email, username, password_hash, role, active, signup, created_at, updated_at)
+     SELECT $1, $2, $3, $4, 'admin', 1, 'setup', $5, $5
      WHERE NOT EXISTS (SELECT 1 FROM users WHERE role = 'admin')
      RETURNING id`,
     [data.name, data.email, data.username, hash, t],

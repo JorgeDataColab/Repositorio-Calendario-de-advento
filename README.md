@@ -56,13 +56,15 @@ Sem este passo, a app mostra «A base de dados ainda não está configurada».
 | `SETUP_TOKEN` | um código longo e secreto, para criar o primeiro administrador | recomendada |
 | `ALLOWED_EMAIL_DOMAINS` | `datacolab.pt` (já é o valor por omissão em produção) | não |
 | `APP_TZ` | `Europe/Lisbon` (já é o valor por omissão) | não |
+| `ALLOW_SIGNUP` | `false` para fechar o registo próprio (por omissão está aberto) | não |
 
 ### 4. Publicar e criar o administrador
 
 1. Faz **Redeploy**, para as variáveis entrarem em vigor.
 2. Abre o endereço da app. Aparece o ecrã **Configuração inicial**.
 3. Introduz o `SETUP_TOKEN`, o teu nome, o teu email @datacolab.pt e uma palavra-passe.
-4. Depois, no painel, cria as contas dos colaboradores em **Utilizadores → Novo utilizador**.
+4. Os colaboradores criam a própria conta: no login, em **«Criar conta»**, com o email @datacolab.pt. Entram sempre como **colaboradores**.
+5. No painel, em **Utilizadores**, o administrador escolhe quem passa a administrador (**«Tornar admin»**) ou volta a colaborador. Também pode desativar contas e criar contas manualmente.
 
 Para verificar o estado da API e da base de dados, abre `https://<o-teu-dominio>/api/health`.
 
@@ -96,6 +98,19 @@ Para verificar o estado da API e da base de dados, abre `https://<o-teu-dominio>
   - CSP, X-Frame-Options, HSTS;
   - `noindex`, para a página não aparecer nos motores de busca.
 - **Primeiro administrador:** é criado com um código de uso único (`SETUP_TOKEN`, ou um código gerado e escrito apenas nos registos do servidor). Não há credenciais pré-definidas no código.
+
+## Contas e registo
+
+| Origem da conta | Quem a cria | Perfil inicial |
+|---|---|---|
+| Configuração inicial | Primeiro administrador, com o `SETUP_TOKEN` | administrador |
+| Registo próprio | O colaborador, em **«Criar conta»**, só com email @datacolab.pt | **sempre colaborador** |
+| Painel | O administrador, em **Utilizadores → Novo utilizador** | à escolha |
+
+- Ao mudar o perfil de alguém, as sessões dessa pessoa terminam e a mudança vale na entrada seguinte.
+- No painel, as contas criadas pelo próprio colaborador aparecem marcadas com «registo próprio».
+- Para fechar o registo, define `ALLOW_SIGNUP=false`.
+- **Nota:** a app não envia emails, por isso não confirma que a pessoa é dona do email com que se registou. Se alguém se registar com o email de um colega, o administrador vê a conta no painel e pode desativá-la.
 
 ## Registo de entradas e classificação
 

@@ -62,6 +62,8 @@ export interface AdminUserRow {
   username: string | null
   role: Role
   active: boolean
+  /** Conta criada pelo próprio colaborador (registo), e não pelo administrador. */
+  selfRegistered: boolean
   createdAt: string
   lastAccessDate: string | null
   lastAccessTime: string | null

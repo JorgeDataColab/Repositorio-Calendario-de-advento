@@ -326,7 +326,7 @@ function UsersTab({ me, notify }: { me: Me; notify: (m: string) => void }) {
       </div>
 
       <div className="overflow-x-auto rounded-3xl border border-pine-deep/10 bg-white/70">
-        <table className="w-full min-w-[960px] text-left text-sm">
+        <table className="w-full min-w-[1080px] text-left text-sm">
           <thead>
             <tr className="border-b border-pine-deep/10 text-[11px] font-bold uppercase tracking-[0.14em] text-pine-deep/50">
               <th className="px-5 py-3">Utilizador</th>
@@ -370,6 +370,11 @@ function UsersTab({ me, notify }: { me: Me; notify: (m: string) => void }) {
                     {u.active ? 'Ativo' : 'Desativado'}
                   </span>
                   {u.role === 'admin' && <span className="ml-2 rounded-full bg-pine-deep px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cream">Admin</span>}
+                  {u.selfRegistered && (
+                    <span title="Conta criada pelo próprio colaborador" className="mt-1 block text-[11px] font-medium text-pine-deep/45">
+                      registo próprio
+                    </span>
+                  )}
                 </td>
                 <td className="px-3 py-3 tabular-nums">
                   {u.lastAccessDate ? (
@@ -398,6 +403,27 @@ function UsersTab({ me, notify }: { me: Me; notify: (m: string) => void }) {
                     <RowBtn onClick={() => setPwUser(u)}>Palavra-passe</RowBtn>
                     {u.id !== me.id && (
                       <>
+                        <RowBtn
+                          onClick={() =>
+                            setConfirm(
+                              u.role === 'admin'
+                                ? {
+                                    title: `Tornar ${u.name} colaborador?`,
+                                    body: 'Deixa de ter acesso à administração. A sessão atual termina e passa a entrar como colaborador.',
+                                    label: 'Tornar colaborador',
+                                    run: () => act(() => api(`/admin/users/${u.id}`, { method: 'PATCH', body: { role: 'user' } }), `${u.name} é agora colaborador.`),
+                                  }
+                                : {
+                                    title: `Tornar ${u.name} administrador?`,
+                                    body: 'Passa a ter acesso total ao painel: ver acessos, gerir contas e palavras-passe. A sessão atual termina e na próxima entrada já é administrador.',
+                                    label: 'Tornar administrador',
+                                    run: () => act(() => api(`/admin/users/${u.id}`, { method: 'PATCH', body: { role: 'admin' } }), `${u.name} é agora administrador.`),
+                                  },
+                            )
+                          }
+                        >
+                          {u.role === 'admin' ? 'Tornar colaborador' : 'Tornar admin'}
+                        </RowBtn>
                         <RowBtn
                           onClick={() =>
                             u.active

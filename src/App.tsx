@@ -31,11 +31,13 @@ function Screens() {
   const [notice, setNotice] = useState<string | null>(null)
   const [adminView, setAdminView] = useState(isAdminHash)
   const [offlineReason, setOfflineReason] = useState<string | null>(null)
+  const [signup, setSignup] = useState<{ enabled: boolean; domains: string[] }>({ enabled: false, domains: [] })
 
   const boot = useCallback(async () => {
     try {
-      const { needsSetup } = await api<{ needsSetup: boolean }>('/setup/status')
-      if (needsSetup) return setStatus('setup')
+      const st = await api<{ needsSetup: boolean; signupEnabled?: boolean; allowedEmailDomains?: string[] }>('/setup/status')
+      setSignup({ enabled: Boolean(st.signupEnabled), domains: st.allowedEmailDomains ?? [] })
+      if (st.needsSetup) return setStatus('setup')
       try {
         const { user } = await api<{ user: Me }>('/auth/me')
         setMe(user)
@@ -120,7 +122,8 @@ function Screens() {
       </div>
     )
   if (status === 'setup') return <SetupPage onDone={loggedIn} />
-  if (status === 'login' || !me) return <LoginPage onLoggedIn={loggedIn} notice={notice ?? previewNotice()} />
+  if (status === 'login' || !me)
+    return <LoginPage onLoggedIn={loggedIn} notice={notice ?? previewNotice()} signupEnabled={signup.enabled} domains={signup.domains} />
   if (adminView && me.role === 'admin') return <AdminPage me={me} onBack={() => go(false)} onLogout={logout} />
   return <CalendarPage key={me.id} me={me} onLogout={logout} onAdmin={() => go(true)} />
 }

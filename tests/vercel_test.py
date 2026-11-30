@@ -74,6 +74,11 @@ try:
     r = s.post(f"{URL}/api/setup", json={"token": "codigo-secreto-123", "name": "Jorge", "email": "jorge@datacolab.pt", "password": "Segredo12345"})
     ok(r.status_code == 201, "primeiro administrador criado com SETUP_TOKEN")
     sc = r.headers.get("set-cookie", "")
+    reg = requests.Session(); reg.headers["Origin"] = URL
+    r2 = reg.post(f"{URL}/api/auth/register", json={"name": "Externo", "email": "alguem@gmail.com", "password": "Natal2026abc"})
+    ok(r2.status_code == 400 and "@datacolab.pt" in r2.json()["error"], "registo em produção só aceita @datacolab.pt")
+    r2 = reg.post(f"{URL}/api/auth/register", json={"name": "Marta Lopes", "email": "marta@datacolab.pt", "password": "Natal2026abc"})
+    ok(r2.status_code == 201 and r2.json()["user"]["role"] == "user", "colaborador @datacolab.pt regista-se e entra como colaborador")
     ok("Secure" in sc and "HttpOnly" in sc, "cookie de sessão Secure + HttpOnly em produção")
 finally:
     p.send_signal(signal.SIGTERM); p.wait(5)

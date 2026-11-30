@@ -212,6 +212,27 @@ ok(S().post(f"{BASE}/auth/login", json={"identifier": "joao@empresa.pt", "passwo
 ok(S().post(f"{BASE}/auth/login", json={"identifier": "rui", "password": "NovaSenha2027"}).status_code == 200,
    "os enganos de um colega não bloqueiam outra pessoa no mesmo IP (escritório/VPN)")
 
+# ---- registo próprio dos colaboradores
+st = anon.get(f"{BASE}/setup/status").json()
+ok(st.get("signupEnabled") is True, "registo aberto anunciado no arranque")
+nova = S()
+r = nova.post(f"{BASE}/auth/register", json={"name": "Nova Pessoa", "email": "Nova@Empresa.pt", "password": "Natal2026abc", "role": "admin"})
+ok(r.status_code == 201 and r.json()["user"]["role"] == "user", "registo cria conta SEMPRE como colaborador (ignora pedido de admin)")
+ok(nova.get(f"{BASE}/calendar").status_code == 200, "após o registo já tem sessão e abre o calendário")
+ok(nova.get(f"{BASE}/admin/overview").status_code == 403, "conta registada não acede à administração")
+ok(S().post(f"{BASE}/auth/register", json={"name": "Outra", "email": "nova@empresa.pt", "password": "Natal2026abc"}).status_code == 409, "registo com email já existente é recusado")
+ok(S().post(f"{BASE}/auth/register", json={"name": "Fraca", "email": "fraca@empresa.pt", "password": "curta"}).status_code == 400, "registo com palavra-passe fraca é recusado")
+ok(S().post(f"{BASE}/auth/login", json={"identifier": "nova@empresa.pt", "password": "Natal2026abc"}).status_code == 200, "conta registada faz login")
+row = [u for u in admin.get(f"{BASE}/admin/users").json()["users"] if u["email"] == "nova@empresa.pt"][0]
+ok(row["selfRegistered"] is True and row["role"] == "user", "painel identifica «registo próprio»")
+ok(admin.patch(f"{BASE}/admin/users/{row['id']}", json={"role": "admin"}).status_code == 200, "admin promove colaborador a administrador")
+ok(nova.get(f"{BASE}/calendar").status_code == 401, "ao mudar o perfil, a sessão antiga termina")
+nova2 = S(); nova2.post(f"{BASE}/auth/login", json={"identifier": "nova@empresa.pt", "password": "Natal2026abc"})
+ok(nova2.get(f"{BASE}/admin/overview").status_code == 200, "na entrada seguinte já é administrador")
+admin.patch(f"{BASE}/admin/users/{row['id']}", json={"role": "user"})
+nova3 = S(); nova3.post(f"{BASE}/auth/login", json={"identifier": "nova@empresa.pt", "password": "Natal2026abc"})
+ok(nova3.get(f"{BASE}/admin/overview").status_code == 403, "admin volta a pô-lo como colaborador")
+
 # ---- persistência: reiniciar o servidor
 joao_id = [u for u in users if u["email"] == "joao@empresa.pt"][0]["id"]
 ok(admin.delete(f"{BASE}/admin/users/{joao_id}").status_code == 200, "eliminar conta")

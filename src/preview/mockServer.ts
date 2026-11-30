@@ -13,7 +13,7 @@ import type { AdminUserRow, CalendarDoor, RankingRow, Role } from '../../shared/
 export const PREVIEW_TODAY = '2026-12-09'
 export const PREVIEW_ACCOUNTS = { password: 'Natal2026' }
 
-type U = { id: number; name: string; email: string; username: string | null; role: Role; active: boolean; password: string; createdAt: string }
+type U = { id: number; name: string; email: string; username: string | null; role: Role; active: boolean; password: string; createdAt: string; self?: boolean }
 type A = { uid: number; sid: string; date: string; time: string; day: number | null }
 
 // ---------- dados de exemplo ----------
@@ -125,7 +125,19 @@ export async function mockApi(path: string, method: string, body: unknown): Prom
   const today = PREVIEW_TODAY
   let m: RegExpMatchArray | null
 
-  if (p === '/setup/status') return { needsSetup: false }
+  if (p === '/setup/status') return { needsSetup: false, signupEnabled: true, allowedEmailDomains: ['datacolab.pt'] }
+  if (p === '/auth/register' && method === 'POST') {
+    const name = String(b.name ?? '').trim()
+    const email = String(b.email ?? '').trim().toLowerCase()
+    if (name.length < 2) fail(400, 'Indica o nome (mínimo 2 caracteres).', 'name')
+    if (!email.endsWith('@datacolab.pt')) fail(400, 'Usa um email @datacolab.pt.', 'email')
+    if (users.some((u) => u.email === email)) fail(409, 'Já existe uma conta com este email. Inicia sessão ou usa «Esqueceste-te da palavra-passe?».', 'email')
+    checkPassword(String(b.password ?? ''))
+    const u: U = { id: seq++, name, email, username: null, role: 'user', active: true, password: String(b.password), createdAt: new Date().toISOString(), self: true }
+    users.push(u)
+    current = { uid: u.id, sid: Math.random().toString(36) }
+    return { user: pub(u) }
+  }
   if (p === '/auth/login' && method === 'POST') {
     const id = String(b.identifier ?? '').trim().toLowerCase()
     const u = users.find((x) => x.email === id || x.username === id)
@@ -243,6 +255,7 @@ export async function mockApi(path: string, method: string, body: unknown): Prom
             username: u.username,
             role: u.role,
             active: u.active,
+            selfRegistered: Boolean(u.self),
             createdAt: u.createdAt,
             lastAccessDate: last?.slice(0, 10) ?? null,
             lastAccessTime: last?.slice(11) ?? null,

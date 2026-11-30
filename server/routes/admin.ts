@@ -129,6 +129,7 @@ adminRouter.get('/users', async (req, res) => {
     username: string | null
     role: Role
     active: number
+    signup: 'admin' | 'self' | 'setup'
     createdAt: string
     lastAccess: string | null
     totalAccesses: number
@@ -136,7 +137,7 @@ adminRouter.get('/users', async (req, res) => {
     daysLast7: number
     openedDoors: number
   }>(
-    `SELECT u.id, u.name, u.email, u.username, u.role, u.active, u.created_at AS "createdAt",
+    `SELECT u.id, u.name, u.email, u.username, u.role, u.active, u.signup, u.created_at AS "createdAt",
        (SELECT MAX(date || ' ' || time) FROM access_log WHERE user_id = u.id) AS "lastAccess",
        (SELECT COUNT(*)::int FROM access_log WHERE user_id = u.id) AS "totalAccesses",
        (SELECT COUNT(DISTINCT date)::int FROM access_log WHERE user_id = u.id AND date BETWEEN $1 AND $2) AS "daysAccessed",
@@ -156,6 +157,7 @@ adminRouter.get('/users', async (req, res) => {
     username: r.username,
     role: r.role,
     active: Boolean(r.active),
+    selfRegistered: r.signup === 'self',
     createdAt: r.createdAt,
     lastAccessDate: r.lastAccess?.slice(0, 10) ?? null,
     lastAccessTime: r.lastAccess?.slice(11) ?? null,

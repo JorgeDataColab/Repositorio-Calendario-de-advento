@@ -55,6 +55,13 @@ export const newUserSchema = z.object({
   role: z.enum(['admin', 'user']).default('user'),
 })
 
+/** Registo próprio: sem perfil (é sempre «colaborador») e sem campos extra. */
+export const registerSchema = z.object({
+  name: nameSchema,
+  email: emailSchema,
+  password: passwordSchema,
+})
+
 export const setupSchema = newUserSchema.omit({ role: true }).extend({
   token: z.string().trim().min(1, 'Indica o código de configuração.').max(200),
 })

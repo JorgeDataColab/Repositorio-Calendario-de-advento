@@ -136,6 +136,11 @@ const MIGRATIONS: string[] = [
     value TEXT NOT NULL
   );
   `,
+  // 2 — registo próprio dos colaboradores: guarda a origem da conta
+  `
+  ALTER TABLE users ADD COLUMN signup TEXT NOT NULL DEFAULT 'admin' CHECK (signup IN ('admin','self','setup'));
+  UPDATE users SET signup = 'setup' WHERE id = (SELECT MIN(id) FROM users WHERE role = 'admin');
+  `,
 ]
 
 let driver: Driver | null = null

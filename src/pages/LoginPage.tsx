@@ -5,16 +5,27 @@ import { ArrowIcon } from '../components/Icons'
 import { api, ApiError } from '../lib/api'
 import type { Me } from '../../shared/types'
 import { AuthLayout } from './AuthLayout'
+import { RegisterForm } from './RegisterForm'
 
-/** Ecrã de entrada: iniciar sessão ou pedir recuperação da palavra-passe. */
+/** Ecrã de entrada: iniciar sessão, criar conta (colaboradores) ou pedir recuperação da palavra-passe. */
 /** Contas de exemplo da pré-visualização (sem servidor). */
 const PREVIEW_LOGINS = [
   { label: 'Administrador', identifier: 'ana@datacolab.pt', password: 'Natal2026' },
   { label: 'Colaborador', identifier: 'rui@datacolab.pt', password: 'Natal2026' },
 ]
 
-export function LoginPage({ onLoggedIn, notice }: { onLoggedIn: (me: Me) => void; notice?: string | null }) {
-  const [mode, setMode] = useState<'login' | 'forgot'>('login')
+export function LoginPage({
+  onLoggedIn,
+  notice,
+  signupEnabled = false,
+  domains = [],
+}: {
+  onLoggedIn: (me: Me) => void
+  notice?: string | null
+  signupEnabled?: boolean
+  domains?: string[]
+}) {
+  const [mode, setMode] = useState<'login' | 'forgot' | 'register'>('login')
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<{ msg: string; field?: string } | null>(null)
@@ -62,7 +73,7 @@ export function LoginPage({ onLoggedIn, notice }: { onLoggedIn: (me: Me) => void
     }
   }
 
-  const switchMode = (m: 'login' | 'forgot') => {
+  const switchMode = (m: 'login' | 'forgot' | 'register') => {
     setMode(m)
     setError(null)
     setSent(null)
@@ -72,7 +83,9 @@ export function LoginPage({ onLoggedIn, notice }: { onLoggedIn: (me: Me) => void
     <AuthLayout>
       <motion.div animate={shake}>
         <AnimatePresence mode="wait">
-          {mode === 'login' ? (
+          {mode === 'register' ? (
+            <RegisterForm key="register" domains={domains} onDone={onLoggedIn} onBack={() => switchMode('login')} />
+          ) : mode === 'login' ? (
             <motion.form
               key="login"
               onSubmit={submitLogin}
@@ -88,7 +101,7 @@ export function LoginPage({ onLoggedIn, notice }: { onLoggedIn: (me: Me) => void
                 <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-pine">Área reservada</p>
                 <h2 className="mt-2 font-display text-[2.2rem] leading-none sm:text-[2.6rem]">Bem-vindo de volta</h2>
                 <p className="mt-3 text-[15px] leading-relaxed text-pine-deep/65">
-                  Inicia sessão com as credenciais que recebeste para abrires as surpresas de hoje.
+                  Inicia sessão com o teu email{domains[0] ? ` @${domains[0]}` : ''} para abrires as surpresas de hoje.
                 </p>
               </div>
 
@@ -131,6 +144,15 @@ export function LoginPage({ onLoggedIn, notice }: { onLoggedIn: (me: Me) => void
                 Entrar no calendário
                 {!loading && <ArrowIcon className="h-4 w-4" />}
               </PrimaryButton>
+
+              {signupEnabled && (
+                <p className="text-center text-sm text-pine-deep/65">
+                  Ainda não tens conta?{' '}
+                  <button type="button" onClick={() => switchMode('register')} data-testid="go-register" className="font-semibold text-pine underline-offset-4 hover:underline">
+                    Criar conta
+                  </button>
+                </p>
+              )}
 
               {import.meta.env.VITE_PREVIEW && (
                 <div className="rounded-2xl border border-dashed border-gold bg-gold/10 p-4" data-testid="quick-login">

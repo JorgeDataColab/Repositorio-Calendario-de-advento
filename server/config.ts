@@ -55,5 +55,7 @@ export const config = {
    * ALLOWED_EMAIL_DOMAINS=* aceita qualquer domínio.
    */
   allowedEmailDomains: domains(),
+  /** Registo aberto: colaboradores criam a própria conta (sempre como colaborador). ALLOW_SIGNUP=false desliga. */
+  allowSignup: env.ALLOW_SIGNUP !== 'false',
   staticDir: path.resolve(env.STATIC_DIR ?? './dist'),
 }
