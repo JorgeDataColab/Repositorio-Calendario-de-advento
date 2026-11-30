@@ -1,0 +1,12 @@
+node_modules
+dist
+build
+data
+*.db
+*.db-shm
+*.db-wal
+.env
+dist-preview
+tests/__pycache__
+*.log
+.DS_Store

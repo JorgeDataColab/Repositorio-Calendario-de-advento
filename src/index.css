@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { -webkit-tap-highlight-color: transparent; }
+
+/* Títulos e números: peso «black», espaçamento apertado, como no print de referência */
+@layer components {
+  .font-display { font-weight: 900; letter-spacing: -0.03em; }
+}
+body { background: #F6F4EC; }
+
+/* clarão dourado no interior quando a porta abre */
+@keyframes glow {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
