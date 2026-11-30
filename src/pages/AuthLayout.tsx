@@ -64,14 +64,22 @@ export function AuthLayout({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-cream font-sans text-pine-deep antialiased lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       {/* Painel de marca */}
       <aside className="relative overflow-hidden bg-pine-deep px-6 pb-9 pt-6 sm:px-10 lg:flex lg:min-h-screen lg:flex-col lg:justify-between lg:px-14 lg:py-12">
-        <div className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:repeating-linear-gradient(90deg,#fff_0_1px,transparent_1px_16px)]" />
         <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-pine/30 blur-3xl" />
         {/* neve a cair sobre o painel */}
         <Snowfall tone="light" />
-        <div className="relative">
+        <div className="relative flex items-center justify-between gap-4">
           <div className="inline-flex rounded-full bg-cream px-2 py-1 pr-3">
             <Brand />
           </div>
+          {/* Logótipo Data CoLAB em branco, no canto superior direito */}
+          <img
+            src={`${import.meta.env.BASE_URL}datacolab-logo.svg`}
+            alt="Data CoLAB"
+            width={2045}
+            height={684}
+            className="h-8 w-auto brightness-0 invert sm:h-10"
+            data-testid="datacolab-logo"
+          />
         </div>
         <div className="relative mt-8 lg:mt-0">
           <p className="mb-5 text-[11px] font-bold uppercase tracking-[0.3em] text-pine-mist/60 sm:text-xs">
@@ -87,15 +95,6 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       {/* Formulário */}
       <main className="flex items-start justify-center px-5 py-10 sm:px-10 sm:py-14 lg:items-center lg:py-12">
         <div className="w-full max-w-[420px]">
-          {/* Logótipo Data CoLAB (degradé original sobre fundo claro) */}
-          <img
-            src={`${import.meta.env.BASE_URL}datacolab-logo.svg`}
-            alt="Data CoLAB"
-            width={2045}
-            height={684}
-            className="mb-10 h-11 w-auto sm:mb-12 sm:h-12"
-            data-testid="datacolab-logo"
-          />
           {children}
         </div>
       </main>
