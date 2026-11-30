@@ -12,6 +12,7 @@ export type Category =
   | 'recompensa'
   | 'boasvindas'
   | 'natal'
+  | 'encontro'
 
 export interface Surprise {
   day: number
@@ -19,6 +20,8 @@ export interface Surprise {
   title: string
   message: string
   extra?: { label: string; text: string }
+  /** Nota final opcional (ex.: «P.s. …») */
+  ps?: string
 }
 
 export const CATEGORY_LABEL: Record<Category, string> = {
@@ -30,7 +33,8 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   desejo: 'Para 2027',
   recompensa: 'Recompensa',
   boasvindas: 'Boas-vindas',
-  natal: 'Natal',
+  natal: 'Feliz Natal',
+  encontro: 'Encontro',
 }
 
 export type Role = 'admin' | 'user'
@@ -53,6 +57,9 @@ export interface CalendarDoor {
 }
 
 export interface CalendarResponse {
+  /** Calendário encerrado (a partir de 29 de dezembro): os colaboradores veem a mensagem de encerramento. */
+  closed?: boolean
+  closingMessage?: string[]
   today: string // AAAA-MM-DD no fuso do servidor
   adventDay: number | null
   demo: boolean
@@ -130,7 +137,7 @@ export interface RankingRow {
 }
 
 export interface RankingResponse {
-  elapsedDays: number // dias do calendário já decorridos (0–26)
+  elapsedDays: number // dias do calendário já decorridos (0–24)
   maxPoints: number // pontos possíveis até hoje
   rows: RankingRow[]
 }

@@ -146,6 +146,12 @@ const MIGRATIONS: string[] = [
   ALTER TABLE door_opens DROP CONSTRAINT IF EXISTS door_opens_day_check;
   ALTER TABLE door_opens ADD CONSTRAINT door_opens_day_check CHECK (day BETWEEN 1 AND 26);
   `,
+  // 4 — volta a 24 janelas: remove eventuais aberturas dos dias 25/26 (ex.: modo demo)
+  `
+  DELETE FROM door_opens WHERE day > 24;
+  ALTER TABLE door_opens DROP CONSTRAINT IF EXISTS door_opens_day_check;
+  ALTER TABLE door_opens ADD CONSTRAINT door_opens_day_check CHECK (day BETWEEN 1 AND 24);
+  `,
 ]
 
 let driver: Driver | null = null

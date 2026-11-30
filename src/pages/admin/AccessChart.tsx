@@ -113,8 +113,7 @@ export function AccessChart({ data, today, totalUsers }: { data: DailyPoint[]; t
             {h.uniqueUsers} {h.uniqueUsers === 1 ? 'pessoa' : 'pessoas'} · {h.sessions} {h.sessions === 1 ? 'sessão' : 'sessões'}
           </p>
           {h.adventDay && <p className="text-gold">Dia {h.adventDay} do advento</p>}
-          {dayInfo(h.date).holiday && <p className="text-gold">Feriado · {dayInfo(h.date).holiday}</p>}
-          {!dayInfo(h.date).holiday && dayInfo(h.date).weekend && <p className="text-gold">Fim de semana</p>}
+          {dayInfo(h.date).label && <p className="text-gold">{dayInfo(h.date).label}</p>}
         </div>
       )}
 
@@ -129,7 +128,7 @@ export function AccessChart({ data, today, totalUsers }: { data: DailyPoint[]; t
           <span className="h-3 w-3 rounded-[3px] bg-pine-deep" /> Hoje
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-[3px] bg-gold/40" /> Fim de semana / feriado
+          <span className="h-3 w-3 rounded-[3px] bg-gold/40" /> Fim de semana / feriado / férias
         </span>
       </div>
     </div>

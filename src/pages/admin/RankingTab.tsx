@@ -125,7 +125,7 @@ export function RankingTab({ notify }: { notify: (m: string) => void }) {
               <th className="px-3 py-3 text-right">Pontos</th>
               <th className="px-3 py-3 text-right">Dias</th>
               <th className="px-3 py-3 text-right">Cards</th>
-              <th className="px-5 py-3">Participação dia a dia (1–26 dez · dourado = fim de semana/feriado)</th>
+              <th className="px-5 py-3">Participação dia a dia (1–24 dez · dourado = fim de semana/feriado/férias)</th>
             </tr>
           </thead>
           <tbody>
@@ -187,7 +187,7 @@ function RankRow({ r, elapsed }: { r: RankingRow; elapsed: number }) {
 function DayCell({ d, future }: { d: RankingDay; future: boolean }) {
   const pts = Number(d.entered) + Number(d.card)
   const info = adventDayInfo(d.day)
-  const kind = info.holiday ? ` · feriado (${info.holiday})` : info.weekend ? ` · ${info.weekday}` : ''
+  const kind = info.label ? ` · ${info.label.toLowerCase()}` : ''
   const cls = future
     ? 'border border-dashed border-pine-deep/15 text-pine-deep/25'
     : d.entered && d.card
@@ -225,7 +225,7 @@ function Legend() {
       {item('bg-pine-deep/[0.06]', 'Não participou')}
       {item('border border-dashed border-pine-deep/20', 'Ainda não chegou')}
       <span className="flex items-center gap-1.5">
-        <span className="h-[3px] w-3.5 rounded-full bg-gold" /> Fim de semana ou feriado (não conta como falta em «todos os dias úteis»)
+        <span className="h-[3px] w-3.5 rounded-full bg-gold" /> Fim de semana, feriado ou dia de férias (não conta como falta em «todos os dias úteis»)
       </span>
     </div>
   )

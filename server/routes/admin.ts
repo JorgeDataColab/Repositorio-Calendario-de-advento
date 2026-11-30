@@ -23,7 +23,7 @@ adminRouter.use(requireAdmin)
 const CAMPAIGN_START = `${ADVENT_YEAR}-12-01`
 const CAMPAIGN_END = `${ADVENT_YEAR}-12-${ADVENT_DAYS}`
 
-/** Intervalo por omissão: da 1.ª entrada registada (ou 1 dez) até 26 dez (ou hoje, se já passou). */
+/** Intervalo por omissão: da 1.ª entrada registada (ou 1 dez) até 24 dez (ou hoje, se já passou). */
 async function defaultRange(today: string) {
   const first = (await one<{ d: string | null }>('SELECT MIN(date) AS d FROM access_log'))?.d ?? null
   const from = [CAMPAIGN_START, first ?? CAMPAIGN_START, today].sort()[0]
@@ -298,9 +298,9 @@ adminRouter.post('/reset-requests/:id/dismiss', async (req, res) => {
 
 // ------------------------------------------------------------------
 // Classificação por pontos (colaboradores)
-//  · 1 ponto por cada dia do calendário (1–26 dez) em que a pessoa entrou
+//  · 1 ponto por cada dia do calendário (1–24 dez) em que a pessoa entrou
 //  · 1 ponto por cada card aberta (mesmo que depois a tenha voltado a fechar)
-// Máximo: 52 pontos. Empates partilham a mesma posição (1, 1, 3…).
+// Máximo: 48 pontos. Empates partilham a mesma posição (1, 1, 3…).
 // ------------------------------------------------------------------
 async function buildRanking(): Promise<RankingResponse> {
   const { date: today } = localParts()

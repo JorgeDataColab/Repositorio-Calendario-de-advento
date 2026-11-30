@@ -117,8 +117,7 @@ export function SurpriseModal({ surprise, onClose, onNavigate, canPrev, canNext 
                       return (
                         <>
                           {info.weekday}, {surprise.day} de dezembro
-                          {info.holiday && <span className="mt-1.5 block w-fit whitespace-nowrap rounded bg-gold px-1.5 py-px text-pine-deep">Feriado · {info.holiday}</span>}
-                          {!info.holiday && info.weekend && <span className="mt-1.5 block w-fit whitespace-nowrap rounded bg-gold px-1.5 py-px text-pine-deep">Fim de semana</span>}
+                          {info.label && <span className="mt-1.5 block w-fit whitespace-nowrap rounded bg-gold px-1.5 py-px text-pine-deep">{info.label}</span>}
                         </>
                       )
                     })()}
@@ -182,6 +181,8 @@ export function SurpriseModal({ surprise, onClose, onNavigate, canPrev, canNext 
                       <p className="mt-1 text-[15px] leading-relaxed text-pine-deep/80">{surprise.extra.text}</p>
                     </div>
                   )}
+
+                  {surprise.ps && <p className="mt-4 text-sm italic text-pine-deep/60" data-testid="surprise-ps">{surprise.ps}</p>}
                 </motion.div>
               </AnimatePresence>
 

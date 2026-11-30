@@ -41,14 +41,12 @@ export const LAYOUT: { day: number; span: Span }[] = [
   { day: 1, span: 'tall' },
   { day: 17, span: 'single' },
   { day: 13, span: 'single' },
-  { day: 25, span: 'single' },
   { day: 6, span: 'wide' },
   { day: 22, span: 'single' },
   { day: 3, span: 'single' },
-  { day: 12, span: 'single' },
+  { day: 12, span: 'tall' },
   { day: 18, span: 'single' },
-  { day: 8, span: 'single' },
-  { day: 26, span: 'single' },
+  { day: 8, span: 'wide' },
   { day: 16, span: 'single' },
   { day: 5, span: 'tall' },
   { day: 23, span: 'single' },
@@ -56,3 +54,4 @@ export const LAYOUT: { day: number; span: Span }[] = [
   { day: 14, span: 'single' },
   { day: 20, span: 'single' },
 ]
+

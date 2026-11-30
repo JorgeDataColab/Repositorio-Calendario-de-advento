@@ -20,6 +20,7 @@ const readDemo = () => {
 export function useAdvent(isAdmin: boolean) {
   const [doors, setDoors] = useState<CalendarDoor[] | null>(null)
   const [today, setToday] = useState<string | null>(null)
+  const [closed, setClosed] = useState<{ closed: boolean; message: string[] }>({ closed: false, message: [] })
   const [demo, setDemoState] = useState(() => isAdmin && readDemo())
   const [error, setError] = useState<string | null>(null)
 
@@ -28,6 +29,7 @@ export function useAdvent(isAdmin: boolean) {
       const data = await api<CalendarResponse>(`/calendar${withDemo ? '?demo=1' : ''}`)
       setDoors(data.doors)
       setToday(data.today)
+      setClosed({ closed: Boolean(data.closed), message: data.closingMessage ?? [] })
       setError(null)
     } catch (e) {
       setError((e as Error).message)
@@ -79,7 +81,7 @@ export function useAdvent(isAdmin: boolean) {
     await load(demo)
   }, [demo, load])
 
-  return { doors, today, demo, error, open, setDemo, reset, reload: () => load(demo) }
+  return { doors, today, demo, error, open, setDemo, reset, closed, reload: () => load(demo) }
 }
 
 /** Relógio que atualiza a cada minuto (contagem decrescente). */

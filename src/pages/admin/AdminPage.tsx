@@ -178,11 +178,8 @@ function OverviewTab({ onPending }: { onPending: (n: number) => void }) {
             <h2 className="font-display text-2xl">Quem entrou</h2>
             <p className="text-sm text-pine-deep/55">
               <span className="capitalize">{longDate(attendance.date)}</span>
-              {dayInfo(attendance.date).holiday && (
-                <span className="ml-2 rounded bg-gold/30 px-1.5 py-0.5 text-xs font-semibold text-gold-ink">Feriado · {dayInfo(attendance.date).holiday}</span>
-              )}
-              {!dayInfo(attendance.date).holiday && dayInfo(attendance.date).weekend && (
-                <span className="ml-2 rounded bg-gold/30 px-1.5 py-0.5 text-xs font-semibold text-gold-ink">Fim de semana</span>
+              {dayInfo(attendance.date).label && (
+                <span className="ml-2 rounded bg-gold/30 px-1.5 py-0.5 text-xs font-semibold text-gold-ink">{dayInfo(attendance.date).label}</span>
               )}
             </p>
           </div>

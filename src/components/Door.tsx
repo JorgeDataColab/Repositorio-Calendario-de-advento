@@ -37,8 +37,8 @@ interface Props {
 export function Door({ day, surprise, span, state, isToday, index, onReveal, onLocked }: Props) {
   const category = surprise?.category ?? 'desejo'
   const info = adventDayInfo(day)
-  // etiqueta para fins de semana e feriados nacionais
-  const tag = info.holiday ? 'feriado' : info.weekend ? info.weekdayShort : null
+  // etiqueta para fins de semana, feriados nacionais e dias de férias
+  const tag = info.tag
   const title = surprise?.title ?? ''
   const panel = useAnimationControls()
   const shake = useAnimationControls()
@@ -67,7 +67,7 @@ export function Door({ day, surprise, span, state, isToday, index, onReveal, onL
     setOpening(false)
   }
 
-  const kind = info.holiday ? `, feriado (${info.holiday})` : info.weekend ? `, ${info.weekday}` : ''
+  const kind = info.label ? `, ${info.label.toLowerCase()}` : ''
   const label =
     state === 'locked'
       ? `Dia ${day}${kind}, fechado`
@@ -175,7 +175,7 @@ export function Door({ day, surprise, span, state, isToday, index, onReveal, onL
                   </span>
                   {tag && (
                     <span
-                      title={info.holiday ? `Feriado: ${info.holiday}` : 'Fim de semana'}
+                      title={info.label ?? undefined}
                       data-testid={`tag-${day}`}
                       className="rounded-[5px] bg-gold px-1.5 py-px text-[9px] font-bold uppercase tracking-[0.12em] text-pine-deep"
                     >

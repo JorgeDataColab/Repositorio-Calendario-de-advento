@@ -16,7 +16,7 @@ import { MyPasswordDialog } from './admin/Dialogs'
  */
 export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () => void; onAdmin: () => void }) {
   const isAdmin = me.role === 'admin'
-  const { doors, today, demo, error, open, setDemo, reset } = useAdvent(isAdmin)
+  const { doors, today, demo, error, open, setDemo, reset, closed } = useAdvent(isAdmin)
   const now = useNow()
   const [activeDay, setActiveDay] = useState<number | null>(null)
   const [toast, setToast] = useState<string | null>(null)
@@ -160,9 +160,39 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
         onLogout={onLogout}
       />
       <Hero />
+      {closed.closed && !isAdmin ? (
+        // ---------- Calendário encerrado (a partir de 29 de dezembro) ----------
+        <main className="relative z-10 mx-auto max-w-6xl px-5 pb-20 pt-4 sm:px-8">
+          <motion.section
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.3 }}
+            data-testid="closing"
+            className="relative overflow-hidden rounded-[28px] bg-pine-deep px-7 py-12 text-cream sm:px-12 sm:py-16"
+          >
+            <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-pine/30 blur-3xl" />
+            <p className="relative text-[11px] font-bold uppercase tracking-[0.28em] text-gold">Até ao próximo Natal</p>
+            <h2 className="relative mt-4 max-w-3xl font-display text-[2rem] leading-[1.08] sm:text-[2.8rem]">{closed.message[0]}</h2>
+            {closed.message.slice(1).map((line, i) => (
+              <p
+                key={i}
+                className={`relative mt-5 max-w-2xl leading-relaxed ${i === closed.message.length - 2 ? 'font-display text-xl text-[#5fd0bb] sm:text-2xl' : 'text-lg text-pine-mist/85'}`}
+              >
+                {line}
+              </p>
+            ))}
+          </motion.section>
+        </main>
+      ) : (
+        <>
       <StatusRow openedCount={openedCount} daysToXmas={daysUntilChristmas(today ? new Date(`${today}T12:00:00`) : now)} availableCount={availableCount} demo={demo} />
 
       <main className="relative z-10 mx-auto max-w-6xl px-5 pb-16 pt-10 sm:px-8 sm:pt-12">
+        {closed.closed && isAdmin && (
+          <p className="mb-5 rounded-2xl border border-gold/50 bg-gold/10 px-5 py-3 text-sm text-pine-deep/80" data-testid="closed-admin-note">
+            O calendário está <strong>encerrado para os colaboradores</strong> (veem a mensagem de encerramento). Como administrador, continuas a ver as janelas.
+          </p>
+        )}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-3xl text-pine-deep sm:text-4xl">As {TOTAL_DAYS} janelas</h2>
           <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-pine-deep/60">
@@ -176,7 +206,7 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
               <span className="h-3 w-3 rounded-[4px] border border-pine/30 bg-pine-mist" /> Aberta
             </li>
             <li className="flex items-center gap-1.5">
-              <span className="rounded-[4px] bg-gold px-1 text-[9px] font-bold uppercase text-pine-deep">sáb</span> Fim de semana / feriado
+              <span className="rounded-[4px] bg-gold px-1 text-[9px] font-bold uppercase text-pine-deep">sáb</span> Fim de semana / feriado / férias
             </li>
           </ul>
         </div>
@@ -211,8 +241,8 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
         )}
 
         <p className="mb-4 text-sm text-pine-deep/60" data-testid="weekend-note">
-          Fins de semana e feriados (1 e 8 de dezembro) estão assinalados a dourado. Não perdes nada: as janelas dos dias que já
-          passaram ficam sempre disponíveis para abrir quando voltares.
+          Fins de semana, feriados (1 e 8 de dezembro) e o dia de férias (24) estão assinalados a dourado. Não perdes nada: as
+          janelas dos dias que já passaram ficam à tua espera, e a última, a de 24, fica disponível até segunda-feira, dia 28.
         </p>
 
         <div
@@ -235,6 +265,8 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
           ))}
         </div>
       </main>
+        </>
+      )}
 
       <footer className="relative z-10 mx-auto flex max-w-6xl flex-col gap-2 border-t border-pine-deep/10 px-5 py-8 text-xs text-pine-deep/50 sm:flex-row sm:justify-between sm:px-8">
         <p>Calendário de Advento Data CoLAB 2026 · O teu progresso fica guardado na tua conta.</p>

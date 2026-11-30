@@ -95,7 +95,7 @@ avail = [d for d in cal["doors"] if d["state"] != "locked"]
 locked = [d for d in cal["doors"] if d["state"] == "locked"]
 ok(cal["today"] == "2026-12-09" and cal["adventDay"] == 9, "servidor sabe que hoje é o dia 9 do advento")
 ok(len(avail) == 9 and all("surprise" in d for d in avail), "dias 1–9 disponíveis com conteúdo")
-ok(len(locked) == 17 and not any("surprise" in d for d in locked), "dias 10–26 fechados SEM conteúdo enviado (nem com ?demo=1)")
+ok(len(locked) == 15 and not any("surprise" in d for d in locked), "dias 10–24 fechados SEM conteúdo enviado (nem com ?demo=1)")
 ok(u1.post(f"{BASE}/doors/9/open", json={}).status_code == 200, "abrir janela de hoje")
 ok(u1.post(f"{BASE}/doors/12/open", json={"demo": True}).status_code == 403, "utilizador não abre janela futura, mesmo a pedir demo")
 ok(admin.post(f"{BASE}/doors/12/open", json={"demo": True}).status_code == 200, "admin pode abrir janela futura em modo demo")

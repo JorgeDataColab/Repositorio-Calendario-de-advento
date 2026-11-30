@@ -1,7 +1,7 @@
 """
 Regra de desbloqueio: um colaborador só abre a janela do próprio dia e dos dias anteriores.
 Corre o servidor várias vezes, com datas simuladas diferentes (APP_FAKE_NOW), sobre a mesma
-base de dados, e verifica cada uma das 26 janelas.
+base de dados, e verifica cada uma das 24 janelas.
 """
 import asyncio, datetime as dt, os, re, signal, subprocess, sys
 import requests
@@ -48,11 +48,11 @@ def check(label, fake_now, expected_open, tz=None):
         leaked = [d["day"] for d in cal["doors"] if d["state"] == "locked" and "surprise" in d]
         ok(avail == list(range(1, expected_open + 1)), f"{label}: disponíveis {avail[:1] + ['…'] + avail[-1:] if len(avail) > 2 else avail}")
         ok(not leaked, f"{label}: nenhuma janela fechada envia conteúdo")
-        codes = {day: u.post(f"{BASE}/doors/{day}/open", json={"demo": True}).status_code for day in range(1, 27)}
+        codes = {day: u.post(f"{BASE}/doors/{day}/open", json={"demo": True}).status_code for day in range(1, 25)}
         allowed = [d for d, c in codes.items() if c == 200]
         refused = [d for d, c in codes.items() if c == 403]
-        ok(allowed == list(range(1, expected_open + 1)) and refused == list(range(expected_open + 1, 27)),
-           f"{label}: abre 1–{expected_open}, recusa {expected_open + 1}–26 (mesmo a pedir modo demo)")
+        ok(allowed == list(range(1, expected_open + 1)) and refused == list(range(expected_open + 1, 25)),
+           f"{label}: abre 1–{expected_open}, recusa {expected_open + 1}–24 (mesmo a pedir modo demo)")
         u.delete(f"{BASE}/progress")
     finally:
         p.send_signal(signal.SIGTERM)
@@ -76,11 +76,36 @@ check("14 dez (segunda): fins de semana e feriados que passaram abrem", "2026-12
 check("9 dez 23:59:59", "2026-12-09T23:59:59Z", 9)
 check("10 dez 00:00:00", "2026-12-10T00:00:00Z", 10)
 check("24 dez 08:00", "2026-12-24T08:00:00Z", 24)
-check("25 dez (Natal)", "2026-12-25T09:00:00Z", 25)
-check("26 dez", "2026-12-26T12:00:00Z", 26)
-check("27 dez (depois do calendário)", "2026-12-27T12:00:00Z", 26)
+check("25 dez (Natal)", "2026-12-25T09:00:00Z", 24)
+check("28 dez 23:59:59 (último dia com janelas)", "2026-12-28T23:59:59Z", 24)
+check("29 dez 00:00 (encerrado: nenhuma janela)", "2026-12-29T00:00:00Z", 0)
 # Servidor noutro fuso (Nova Iorque: ainda dia 9), mas a app conta em Lisboa (já dia 10)
 check("servidor em Nova Iorque, 02:00 em Lisboa a 10 dez", "2026-12-10T02:00:00Z", 10, tz="America/New_York")
+
+# Encerramento a 29 de dezembro: mensagem para colaboradores, calendário para admins
+p = start("2026-12-29T10:00:00Z")
+try:
+    cal = session("colab@datacolab.pt", "Natal2026abc").get(f"{BASE}/calendar").json()
+    ok(cal.get("closed") is True and "terminou" in " ".join(cal.get("closingMessage", [])) and not any("surprise" in d for d in cal["doors"]),
+       "29 dez: colaborador recebe só a mensagem de encerramento")
+    acal = session("admin@datacolab.pt", "Segredo12345").get(f"{BASE}/calendar").json()
+    ok(acal.get("closed") is True and all("surprise" in d for d in acal["doors"]), "29 dez: administrador continua a ver as janelas")
+
+    async def closing_screen():
+        from playwright.async_api import async_playwright
+        async with async_playwright() as pw:
+            b = await pw.chromium.launch(); pg = await b.new_page()
+            await pg.goto(f"http://localhost:{PORT}/")
+            await pg.fill("input[name=identifier]", "colab@datacolab.pt"); await pg.fill("input[name=password]", "Natal2026abc")
+            await pg.click("button[type=submit]"); await pg.wait_for_timeout(2500)
+            txt = await pg.inner_text("[data-testid=closing]") if await pg.locator("[data-testid=closing]").count() else ""
+            ok("O calendário do advento de 2026 terminou." in txt and "Feliz Ano Novo" in txt and await pg.locator("[data-testid=grid]").count() == 0,
+               "ecrã de encerramento mostra a mensagem e esconde as portas")
+            await pg.screenshot(path="/tmp/advento-closing.png")
+            await b.close()
+    asyncio.run(closing_screen())
+finally:
+    p.send_signal(signal.SIGTERM); p.wait(5)
 
 # O relógio do computador do colaborador não conta: só o do servidor
 p = start("2026-12-09T10:00:00Z")
@@ -98,7 +123,7 @@ async def browser_clock():
         await pg.click("button[type=submit]")
         await pg.wait_for_timeout(2500)
         locked = await pg.locator('[data-state="locked"]').count()
-        ok(locked == 17, f"relógio do computador adiantado para 24 dez não desbloqueia nada (17 fechadas: {locked})")
+        ok(locked == 15, f"relógio do computador adiantado para 24 dez não desbloqueia nada (15 fechadas: {locked})")
         await pg.goto(f"http://localhost:{PORT}/#dia-20")
         await pg.wait_for_timeout(2000)
         ok(await pg.locator("[data-testid=surprise-modal]").count() == 0, "link direto #dia-20 não abre uma janela futura")
@@ -114,7 +139,7 @@ async def browser_clock():
         days = [r[0] for r in connect(DBURL).execute(
             "select a.date from access_log a join users u on u.id = a.user_id where u.email = 'colab@datacolab.pt' order by a.date")]
         ok("2026-12-10" in days, f"página aberta de um dia para o outro regista a entrada do novo dia ({days[-2:]})")
-        ok(await pg.locator('[data-state="locked"]').count() == 16, "e desbloqueia a janela do novo dia sem recarregar")
+        ok(await pg.locator('[data-state="locked"]').count() == 14, "e desbloqueia a janela do novo dia sem recarregar")
         await b.close()
 
 

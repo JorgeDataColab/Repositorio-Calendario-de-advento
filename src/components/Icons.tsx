@@ -113,6 +113,14 @@ export const TreeIcon = ({ className, strokeWidth }: P) => (
   </svg>
 )
 
+export const PeopleIcon = ({ className, strokeWidth }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base(strokeWidth)}>
+    <circle cx="8" cy="8" r="2.6" />
+    <circle cx="16" cy="8" r="2.6" />
+    <path d="M3.5 18.5a4.5 4.5 0 0 1 9 0M11.5 18.5a4.5 4.5 0 0 1 9 0" />
+  </svg>
+)
+
 export const CATEGORY_ICON: Record<Category, (p: P) => React.ReactElement> = {
   humor: CupIcon,
   pausa: LeafIcon,
@@ -123,6 +131,7 @@ export const CATEGORY_ICON: Record<Category, (p: P) => React.ReactElement> = {
   recompensa: GiftIcon,
   boasvindas: BellIcon,
   natal: TreeIcon,
+  encontro: PeopleIcon,
 }
 
 /**

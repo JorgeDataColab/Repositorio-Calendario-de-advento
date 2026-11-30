@@ -2,7 +2,8 @@ import { Router } from 'express'
 import { all, isoNow, run } from '../db.ts'
 import { requireUser } from '../lib/auth.ts'
 import { isDayUnlocked, localParts, unlockDateFor } from '../lib/time.ts'
-import { SURPRISES } from '../content/surprises.ts'
+import { CLOSING_MESSAGE, SURPRISES } from '../content/surprises.ts'
+import { config } from '../config.ts'
 import type { CalendarDoor, CalendarResponse } from '../../shared/types.ts'
 import { ADVENT_DAYS } from '../../shared/calendarDays.ts'
 
@@ -19,10 +20,27 @@ calendarRouter.use(requireUser)
 const openedDays = async (userId: number) =>
   new Set((await all<{ day: number }>('SELECT day FROM door_opens WHERE user_id = $1 AND closed_at IS NULL', [userId])).map((r) => r.day))
 
+/** A partir do dia de encerramento (29 dez) o calendário fecha para os colaboradores. */
+const isClosed = (date: string) => date >= config.closeDate
+
 calendarRouter.get('/calendar', async (req, res) => {
   const user = req.user!
   const demo = user.role === 'admin' && req.query.demo === '1'
   const { date, adventDay } = localParts()
+
+  // Encerrado: os colaboradores recebem só a mensagem de encerramento (sem conteúdo das janelas).
+  // Os administradores continuam a ver o calendário (e um aviso de que está encerrado).
+  if (isClosed(date) && user.role !== 'admin') {
+    const body: CalendarResponse = {
+      closed: true,
+      closingMessage: CLOSING_MESSAGE,
+      today: date,
+      adventDay,
+      demo: false,
+      doors: SURPRISES.map((s) => ({ day: s.day, state: 'locked' as const })),
+    }
+    return res.json(body)
+  }
   const opened = await openedDays(user.id)
 
   const doors: CalendarDoor[] = SURPRISES.map((s) => {
@@ -32,7 +50,14 @@ calendarRouter.get('/calendar', async (req, res) => {
     return { day: s.day, state: 'locked' }
   })
 
-  const body: CalendarResponse = { today: date, adventDay, demo, doors }
+  const body: CalendarResponse = {
+    closed: isClosed(date),
+    closingMessage: isClosed(date) ? CLOSING_MESSAGE : undefined,
+    today: date,
+    adventDay,
+    demo,
+    doors,
+  }
   res.json(body)
 })
 
@@ -59,6 +84,9 @@ calendarRouter.post('/doors/:day/open', async (req, res) => {
   if (!Number.isInteger(day) || day < 1 || day > ADVENT_DAYS) return res.status(400).json({ error: 'Dia inválido.' })
   const demo = user.role === 'admin' && req.body?.demo === true
   const { date } = localParts()
+  if (isClosed(date) && user.role !== 'admin') {
+    return res.status(403).json({ error: 'O calendário do advento de 2026 terminou.' })
+  }
   if (!demo && !isDayUnlocked(day, date)) {
     const [, m, d] = unlockDateFor(day).split('-').map(Number)
     return res.status(403).json({ error: `Ainda não. Esta janela abre a ${d} de ${m === 11 ? 'novembro' : 'dezembro'}.` })
