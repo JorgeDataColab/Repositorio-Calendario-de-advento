@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion'
 import { ChartIcon, LogoutIcon, ResetIcon } from './Icons'
-import { ADVENT_DAYS } from '../../shared/calendarDays'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -181,58 +180,21 @@ export function Hero() {
 
 /** Cartões de estado: progresso + contagem decrescente. */
 export function StatusRow({
-  openedCount,
   daysToXmas,
   availableCount,
   demo,
 }: {
-  openedCount: number
   daysToXmas: number
   availableCount: number
   demo: boolean
 }) {
-  const pct = (openedCount / ADVENT_DAYS) * 100
   return (
     <motion.section
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, delay: 0.35, ease }}
-      className="relative z-10 mx-auto grid max-w-6xl gap-3 px-5 sm:grid-cols-[1.4fr_1fr] sm:px-8"
+      className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8"
     >
-      <div className="rounded-3xl border border-pine-deep/10 bg-white/60 p-5 backdrop-blur sm:p-6">
-        <div className="flex items-baseline justify-between">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-pine-deep/50">Progresso</p>
-          <p className="text-sm text-pine-deep/70" data-testid="progress-label">
-            <span className="font-display text-3xl text-pine-deep tabular-nums">{openedCount}</span>
-            <span className="font-display text-xl text-pine-deep/40">/{ADVENT_DAYS}</span>{' '}
-            surpresas descobertas
-          </p>
-        </div>
-        <div
-          className="mt-4 h-2 overflow-hidden rounded-full bg-pine-mist"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={ADVENT_DAYS}
-          aria-valuenow={openedCount}
-          aria-label="Surpresas descobertas"
-        >
-          <motion.div
-            className="relative h-full rounded-full bg-gradient-to-r from-pine to-pine-deep"
-            initial={false}
-            animate={{ width: `${pct}%` }}
-            transition={{ type: 'spring', stiffness: 80, damping: 18 }}
-          >
-            {openedCount > 0 && <span className="absolute right-0 top-1/2 h-3 w-3 -translate-y-1/2 translate-x-1/2 rounded-full border-2 border-cream bg-gold" />}
-          </motion.div>
-        </div>
-        {/* uma marca por dia */}
-        <div className="mt-2 flex justify-between px-px">
-          {Array.from({ length: ADVENT_DAYS }, (_, i) => (
-            <span key={i} className={`h-1 w-px ${i < openedCount ? 'bg-pine' : 'bg-pine-deep/15'}`} />
-          ))}
-        </div>
-      </div>
-
       <div className="relative overflow-hidden rounded-3xl bg-pine-deep p-5 text-cream sm:p-6">
         <div className="absolute inset-0 opacity-[0.07] [background-image:repeating-linear-gradient(90deg,#fff_0_1px,transparent_1px_14px)]" />
         <p className="relative text-[11px] font-bold uppercase tracking-[0.2em] text-pine-mist/60">
