@@ -80,6 +80,7 @@ Para verificar o estado da API e da base de dados, abre `https://<o-teu-dominio>
 - **Rotas protegidas no servidor:**
   - 401 sem sessão;
   - 403 para quem não é administrador.
+- **Janelas:** o calendário tem **26 janelas (1 a 26 de dezembro)**; os textos estão em `server/content/surprises.ts`.
 - **Janelas futuras:** o servidor nunca envia o conteúdo de uma janela futura. Um colaborador só abre o dia atual e os anteriores, no fuso de Lisboa. A janela do **dia 1 abre antecipadamente a 30 de novembro** (`DAY1_UNLOCK_DATE`).
 - **CSRF:** os pedidos que alteram dados têm de vir da mesma origem e ter corpo JSON.
 - **Tentativas de login:** os limites ficam guardados na base de dados, com uma janela de 15 minutos:
@@ -122,7 +123,7 @@ Para verificar o estado da API e da base de dados, abre `https://<o-teu-dominio>
 
 **Fins de semana e feriados**
 
-- Os fins de semana (5, 6, 12, 13, 19 e 20 de dezembro de 2026) e os feriados nacionais (1 e 8 de dezembro) estão assinalados a dourado no calendário e no painel (`shared/calendarDays.ts`).
+- Os fins de semana (5, 6, 12, 13, 19, 20 e 26 de dezembro de 2026) e os feriados nacionais (1, 8 e 25 de dezembro) estão assinalados a dourado no calendário e no painel (`shared/calendarDays.ts`).
 - As janelas desses dias, como todas as dos dias que já passaram, podem ser abertas mais tarde.
 - «Entraram todos os dias úteis» não conta os fins de semana e feriados como falta.
 
@@ -130,7 +131,7 @@ Para verificar o estado da API e da base de dados, abre `https://<o-teu-dominio>
 
 - **1 ponto** por cada dia em que a pessoa entrou.
 - **1 ponto** por cada card aberta.
-- Máximo de 48 pontos.
+- Máximo de 52 pontos (26 dias × 2).
 - O botão «Reiniciar» do calendário volta a fechar as janelas no ecrã, mas não apaga os pontos.
 
 **Participação**

@@ -5,6 +5,9 @@
  * O dia 24 não é feriado nacional (uma eventual tolerância de ponto é decidida à parte).
  */
 
+/** Número de janelas do calendário: 1 a 26 de dezembro de 2026. */
+export const ADVENT_DAYS = 26
+
 export const HOLIDAYS_PT: Record<string, string> = {
   '2026-11-01': 'Dia de Todos os Santos',
   '2026-12-01': 'Restauração da Independência',
@@ -34,7 +37,7 @@ export function dayInfo(date: string): DayInfo {
   return { date, weekday: WEEKDAYS[wd], weekdayShort: WEEKDAYS_SHORT[wd], weekend, holiday, nonWorking: weekend || Boolean(holiday) }
 }
 
-/** Informação da janela N do calendário (1–24 de dezembro de 2026). */
+/** Informação da janela N do calendário (1–26 de dezembro de 2026). */
 export const adventDayInfo = (day: number) => dayInfo(`2026-12-${String(day).padStart(2, '0')}`)
 
 /** Rótulo curto: «Feriado», «Fim de semana» ou null. */

@@ -4,7 +4,7 @@ import { Door } from '../components/Door'
 import { SurpriseModal } from '../components/SurpriseModal'
 import { Hero, StatusRow, TopBar } from '../components/Hero'
 import { ConfirmDialog, Snowfall, Toast } from '../components/Ambient'
-import { LAYOUT, YEAR, daysUntilChristmas, formatUnlock } from '../lib/calendar'
+import { LAYOUT, TOTAL_DAYS, YEAR, daysUntilChristmas, formatUnlock } from '../lib/calendar'
 import { useAdvent, useNow } from '../hooks/useAdvent'
 import { api } from '../lib/api'
 import type { Me } from '../../shared/types'
@@ -83,7 +83,7 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
       const match = window.location.hash.match(/^#dia-(\d{1,2})$/)
       if (!match) return
       const day = Number(match[1])
-      if (day < 1 || day > 24) return
+      if (day < 1 || day > TOTAL_DAYS) return
       const door = byDayRef.current.get(day)
       if (door?.surprise) revealRef.current(day)
       else lockedNotice(day)
@@ -157,7 +157,7 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
 
       <main className="relative z-10 mx-auto max-w-6xl px-5 pb-16 pt-10 sm:px-8 sm:pt-12">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-3xl text-pine-deep sm:text-4xl">As 24 janelas</h2>
+          <h2 className="font-display text-3xl text-pine-deep sm:text-4xl">As {TOTAL_DAYS} janelas</h2>
           <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-pine-deep/60">
             <li className="flex items-center gap-1.5">
               <span className="h-3 w-3 rounded-[4px] bg-pine-deep" /> Fechada

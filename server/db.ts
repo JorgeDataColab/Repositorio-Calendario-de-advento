@@ -141,6 +141,11 @@ const MIGRATIONS: string[] = [
   ALTER TABLE users ADD COLUMN signup TEXT NOT NULL DEFAULT 'admin' CHECK (signup IN ('admin','self','setup'));
   UPDATE users SET signup = 'setup' WHERE id = (SELECT MIN(id) FROM users WHERE role = 'admin');
   `,
+  // 3 — o calendário passa a ter 26 janelas (1 a 26 de dezembro)
+  `
+  ALTER TABLE door_opens DROP CONSTRAINT IF EXISTS door_opens_day_check;
+  ALTER TABLE door_opens ADD CONSTRAINT door_opens_day_check CHECK (day BETWEEN 1 AND 26);
+  `,
 ]
 
 let driver: Driver | null = null

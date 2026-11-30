@@ -98,6 +98,21 @@ export const ArrowIcon = ({ className, strokeWidth, dir = 'right' }: P & { dir?:
   </svg>
 )
 
+export const BellIcon = ({ className, strokeWidth }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base(strokeWidth)}>
+    <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z" />
+    <path d="M10 20.5a2 2 0 0 0 4 0" />
+    <path d="M12 3v2" />
+  </svg>
+)
+
+export const TreeIcon = ({ className, strokeWidth }: P) => (
+  <svg viewBox="0 0 24 24" className={className} {...base(strokeWidth)}>
+    <path d="M12 3 7 10h3l-4 6h12l-4-6h3Z" />
+    <path d="M12 16v5" />
+  </svg>
+)
+
 export const CATEGORY_ICON: Record<Category, (p: P) => React.ReactElement> = {
   humor: CupIcon,
   pausa: LeafIcon,
@@ -106,6 +121,8 @@ export const CATEGORY_ICON: Record<Category, (p: P) => React.ReactElement> = {
   curiosidade: SnowIcon,
   desejo: StarIcon,
   recompensa: GiftIcon,
+  boasvindas: BellIcon,
+  natal: TreeIcon,
 }
 
 /**

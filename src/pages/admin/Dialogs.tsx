@@ -5,6 +5,7 @@ import { CloseIcon } from '../../components/Icons'
 import { api, ApiError } from '../../lib/api'
 import type { AccessEntry, AdminUserRow, Role } from '../../../shared/types'
 import { generatePassword, hm, longDate, shortDate } from './format'
+import { ADVENT_DAYS } from '../../../shared/calendarDays'
 
 /** Janela modal base do painel. */
 export function Dialog({
@@ -267,12 +268,12 @@ export function HistoryDialog({ user, onClose }: { user: AdminUserRow | null; on
           <div className="grid grid-cols-3 gap-3">
             <Mini label="Sessões" value={data.entries.length} />
             <Mini label="Dias com acesso" value={byDate.size} />
-            <Mini label="Janelas abertas" value={`${data.openedDoors.length}/24`} />
+            <Mini label="Janelas abertas" value={`${data.openedDoors.length}/${ADVENT_DAYS}`} />
           </div>
 
           <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.2em] text-pine-deep/50">Presença nos dias do advento</p>
-          <div className="mt-2 grid grid-cols-12 gap-1.5">
-            {Array.from({ length: 24 }, (_, i) => i + 1).map((d) => (
+          <div className="mt-2 grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1.5">
+            {Array.from({ length: ADVENT_DAYS }, (_, i) => i + 1).map((d) => (
               <div
                 key={d}
                 title={`${d} de dezembro`}

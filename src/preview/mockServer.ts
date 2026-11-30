@@ -9,7 +9,7 @@
 import { ApiError } from '../lib/api'
 import { SURPRISES } from '../../server/content/surprises'
 import type { AdminUserRow, CalendarDoor, RankingRow, Role } from '../../shared/types'
-import { adventDayInfo } from '../../shared/calendarDays'
+import { ADVENT_DAYS, adventDayInfo } from '../../shared/calendarDays'
 
 export const PREVIEW_TODAY = '2026-12-09'
 export const PREVIEW_ACCOUNTS = { password: 'Natal2026' }
@@ -73,7 +73,7 @@ const dateRange = (from: string, to: string) => {
   for (let d = from; d <= to && out.length < 400; d = addDays(d, 1)) out.push(d)
   return out
 }
-const adventDay = (date: string) => (date >= '2026-12-01' && date <= '2026-12-24' ? Number(date.slice(8)) : null)
+const adventDay = (date: string) => (date >= '2026-12-01' && date <= '2026-12-26' ? Number(date.slice(8)) : null)
 const nowTime = () => new Date().toTimeString().slice(0, 8)
 const fail = (status: number, msg: string, field?: string): never => {
   throw new ApiError(status, msg, field)
@@ -196,7 +196,7 @@ export async function mockApi(path: string, method: string, body: unknown): Prom
   }
   if (p === '/progress' && method === 'DELETE') {
     const u = me()
-    for (let d = 1; d <= 24; d++) opens.delete(`${u.id}:${d}`)
+    for (let d = 1; d <= ADVENT_DAYS; d++) opens.delete(`${u.id}:${d}`)
     return { ok: true }
   }
 
@@ -204,7 +204,7 @@ export async function mockApi(path: string, method: string, body: unknown): Prom
   if (p.startsWith('/admin')) {
     if (me().role !== 'admin') fail(403, 'Acesso reservado a administradores.')
     const from = q.get('from') || '2026-12-01'
-    const to = q.get('to') || '2026-12-24'
+    const to = q.get('to') || '2026-12-26'
     const pa = access.filter((a) => isUser(a.uid))
 
     if (p === '/admin/overview') {
@@ -275,7 +275,7 @@ export async function mockApi(path: string, method: string, body: unknown): Prom
         .filter((a) => a.uid === id)
         .sort((x, y) => `${y.date}${y.time}`.localeCompare(`${x.date}${x.time}`))
         .map((a) => ({ date: a.date, time: a.time, adventDay: a.day }))
-      const openedDoors = Array.from({ length: 24 }, (_, i) => i + 1).filter((d) => opens.has(`${id}:${d}`))
+      const openedDoors = Array.from({ length: ADVENT_DAYS }, (_, i) => i + 1).filter((d) => opens.has(`${id}:${d}`))
       return { entries, openedDoors }
     }
     if (p === '/admin/users' && method === 'POST') {
@@ -324,7 +324,7 @@ export async function mockApi(path: string, method: string, body: unknown): Prom
     if (p === '/admin/ranking') {
       const elapsed = 9
       const rows: RankingRow[] = participants().map((u) => {
-        const days = Array.from({ length: 24 }, (_, i) => ({
+        const days = Array.from({ length: ADVENT_DAYS }, (_, i) => ({
           day: i + 1,
           entered: access.some((a) => a.uid === u.id && a.day === i + 1),
           card: opens.has(`${u.id}:${i + 1}`),

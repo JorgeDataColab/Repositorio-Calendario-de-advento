@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef } from 'react'
 import { CATEGORY_LABEL, type Surprise } from '../../shared/types'
-import { adventDayInfo } from '../../shared/calendarDays'
+import { ADVENT_DAYS, adventDayInfo } from '../../shared/calendarDays'
 import { ArrowIcon, CATEGORY_ICON, CloseIcon, Ornament } from './Icons'
 
 interface Props {
@@ -196,7 +196,7 @@ export function SurpriseModal({ surprise, openedCount, onClose, onNavigate, canP
                   >
                     <ArrowIcon dir="left" className="h-4 w-4" />
                   </button>
-                  <span className="px-1 text-xs font-medium tabular-nums text-pine-deep/50">{openedCount}/24</span>
+                  <span className="px-1 text-xs font-medium tabular-nums text-pine-deep/50">{openedCount}/{ADVENT_DAYS}</span>
                   <button
                     type="button"
                     onClick={() => onNavigate(1)}

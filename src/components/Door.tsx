@@ -179,7 +179,15 @@ export function Door({ day, surprise, span, state, isToday, index, onReveal, onL
                       data-testid={`tag-${day}`}
                       className="rounded-[5px] bg-gold px-1.5 py-px text-[9px] font-bold uppercase tracking-[0.12em] text-pine-deep"
                     >
-                      {tag}
+                      {/* no telemóvel, «feriado» abrevia para caber ao lado do ponto */}
+                      {tag === 'feriado' ? (
+                        <>
+                          <span className="sm:hidden">fer.</span>
+                          <span className="hidden sm:inline">feriado</span>
+                        </>
+                      ) : (
+                        tag
+                      )}
                     </span>
                   )}
                 </span>

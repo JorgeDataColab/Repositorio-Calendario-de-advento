@@ -5,7 +5,7 @@ import { destroyUserSessions, requireAdmin } from '../lib/auth.ts'
 import { hashPassword } from '../lib/passwords.ts'
 import { ADVENT_YEAR, addDays, adventDayFor, dateRange, localParts } from '../lib/time.ts'
 import { dateSchema, newUserSchema, parse, passwordSchema, updateUserSchema } from '../lib/validation.ts'
-import { adventDayInfo } from '../../shared/calendarDays.ts'
+import { ADVENT_DAYS, adventDayInfo } from '../../shared/calendarDays.ts'
 import type { AccessEntry, AdminUserRow, DailyPoint, Overview, RankingResponse, RankingRow, Role } from '../../shared/types.ts'
 
 /**
@@ -21,9 +21,9 @@ export const adminRouter = Router()
 adminRouter.use(requireAdmin)
 
 const CAMPAIGN_START = `${ADVENT_YEAR}-12-01`
-const CAMPAIGN_END = `${ADVENT_YEAR}-12-24`
+const CAMPAIGN_END = `${ADVENT_YEAR}-12-${ADVENT_DAYS}`
 
-/** Intervalo por omissão: da 1.ª entrada registada (ou 1 dez) até 24 dez (ou hoje, se já passou). */
+/** Intervalo por omissão: da 1.ª entrada registada (ou 1 dez) até 26 dez (ou hoje, se já passou). */
 async function defaultRange(today: string) {
   const first = (await one<{ d: string | null }>('SELECT MIN(date) AS d FROM access_log'))?.d ?? null
   const from = [CAMPAIGN_START, first ?? CAMPAIGN_START, today].sort()[0]
@@ -298,13 +298,13 @@ adminRouter.post('/reset-requests/:id/dismiss', async (req, res) => {
 
 // ------------------------------------------------------------------
 // Classificação por pontos (colaboradores)
-//  · 1 ponto por cada dia do advento (1–24 dez) em que a pessoa entrou
+//  · 1 ponto por cada dia do calendário (1–26 dez) em que a pessoa entrou
 //  · 1 ponto por cada card aberta (mesmo que depois a tenha voltado a fechar)
-// Máximo: 48 pontos. Empates partilham a mesma posição (1, 1, 3…).
+// Máximo: 52 pontos. Empates partilham a mesma posição (1, 1, 3…).
 // ------------------------------------------------------------------
 async function buildRanking(): Promise<RankingResponse> {
   const { date: today } = localParts()
-  const elapsedDays = today < CAMPAIGN_START ? 0 : today > CAMPAIGN_END ? 24 : Number(today.slice(8))
+  const elapsedDays = today < CAMPAIGN_START ? 0 : today > CAMPAIGN_END ? ADVENT_DAYS : Number(today.slice(8))
 
   const users = await all<{ id: number; name: string; email: string; active: number }>(
     `SELECT id, name, email, active FROM users WHERE role = 'user' ORDER BY lower(name)`,
@@ -321,7 +321,7 @@ async function buildRanking(): Promise<RankingResponse> {
   const opened = new Set(cards.map((c) => `${c.uid}:${c.day}`))
 
   const rows: RankingRow[] = users.map((u) => {
-    const days = Array.from({ length: 24 }, (_, i) => ({
+    const days = Array.from({ length: ADVENT_DAYS }, (_, i) => ({
       day: i + 1,
       entered: entered.has(`${u.id}:${i + 1}`),
       card: opened.has(`${u.id}:${i + 1}`),
@@ -372,7 +372,7 @@ function sendCsv(res: Response, filename: string, lines: string[]) {
 
 adminRouter.get('/export/ranking.csv', async (_req, res) => {
   const { rows } = await buildRanking()
-  const header = ['Posição', 'Nome', 'Email', 'Pontos', 'Dias com entrada', 'Cards abertas', 'Todos os dias úteis', ...Array.from({ length: 24 }, (_, i) => `Dia ${i + 1}`)]
+  const header = ['Posição', 'Nome', 'Email', 'Pontos', 'Dias com entrada', 'Cards abertas', 'Todos os dias úteis', ...Array.from({ length: ADVENT_DAYS }, (_, i) => `Dia ${i + 1}`)]
   sendCsv(res, 'classificacao_advento_2026.csv', [
     header.map(csvCell).join(';'),
     ...rows.map((r) =>

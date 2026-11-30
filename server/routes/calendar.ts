@@ -4,6 +4,7 @@ import { requireUser } from '../lib/auth.ts'
 import { isDayUnlocked, localParts, unlockDateFor } from '../lib/time.ts'
 import { SURPRISES } from '../content/surprises.ts'
 import type { CalendarDoor, CalendarResponse } from '../../shared/types.ts'
+import { ADVENT_DAYS } from '../../shared/calendarDays.ts'
 
 /**
  * Calendário do utilizador autenticado.
@@ -55,7 +56,7 @@ calendarRouter.post('/checkin', async (req, res) => {
 calendarRouter.post('/doors/:day/open', async (req, res) => {
   const user = req.user!
   const day = Number(req.params.day)
-  if (!Number.isInteger(day) || day < 1 || day > 24) return res.status(400).json({ error: 'Dia inválido.' })
+  if (!Number.isInteger(day) || day < 1 || day > ADVENT_DAYS) return res.status(400).json({ error: 'Dia inválido.' })
   const demo = user.role === 'admin' && req.body?.demo === true
   const { date } = localParts()
   if (!demo && !isDayUnlocked(day, date)) {

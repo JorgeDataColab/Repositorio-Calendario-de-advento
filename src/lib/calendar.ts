@@ -5,7 +5,7 @@
  */
 
 export const YEAR = 2026
-export const TOTAL_DAYS = 24
+export { ADVENT_DAYS as TOTAL_DAYS } from '../../shared/calendarDays'
 
 export type { DoorState } from '../../shared/types'
 
@@ -41,12 +41,14 @@ export const LAYOUT: { day: number; span: Span }[] = [
   { day: 1, span: 'tall' },
   { day: 17, span: 'single' },
   { day: 13, span: 'single' },
+  { day: 25, span: 'single' },
   { day: 6, span: 'wide' },
   { day: 22, span: 'single' },
   { day: 3, span: 'single' },
-  { day: 12, span: 'tall' },
+  { day: 12, span: 'single' },
   { day: 18, span: 'single' },
-  { day: 8, span: 'wide' },
+  { day: 8, span: 'single' },
+  { day: 26, span: 'single' },
   { day: 16, span: 'single' },
   { day: 5, span: 'tall' },
   { day: 23, span: 'single' },

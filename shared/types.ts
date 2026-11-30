@@ -10,6 +10,8 @@ export type Category =
   | 'curiosidade'
   | 'desejo'
   | 'recompensa'
+  | 'boasvindas'
+  | 'natal'
 
 export interface Surprise {
   day: number
@@ -27,6 +29,8 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   curiosidade: 'Curiosidade natalícia',
   desejo: 'Para 2027',
   recompensa: 'Recompensa',
+  boasvindas: 'Boas-vindas',
+  natal: 'Natal',
 }
 
 export type Role = 'admin' | 'user'
@@ -126,7 +130,7 @@ export interface RankingRow {
 }
 
 export interface RankingResponse {
-  elapsedDays: number // dias do advento já decorridos (0–24)
+  elapsedDays: number // dias do calendário já decorridos (0–26)
   maxPoints: number // pontos possíveis até hoje
   rows: RankingRow[]
 }

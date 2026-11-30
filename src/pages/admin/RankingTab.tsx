@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { DownloadIcon, SearchIcon } from '../../components/Icons'
 import { api } from '../../lib/api'
 import type { RankingDay, RankingResponse, RankingRow } from '../../../shared/types'
-import { adventDayInfo } from '../../../shared/calendarDays'
+import { ADVENT_DAYS, adventDayInfo } from '../../../shared/calendarDays'
 
 /**
  * Classificação dos colaboradores por pontos:
@@ -35,7 +35,7 @@ export function RankingTab({ notify }: { notify: (m: string) => void }) {
             <strong className="text-pine-deep">1 ponto</strong> por cada dia em que a pessoa entrou no calendário e{' '}
             <strong className="text-pine-deep">1 ponto</strong> por cada card que abriu.{' '}
             {elapsedDays > 0
-              ? `Até hoje (dia ${elapsedDays}) é possível somar ${maxPoints} pontos; no fim do advento, 48.`
+              ? `Até hoje (dia ${elapsedDays}) é possível somar ${maxPoints} pontos; no fim do calendário, ${ADVENT_DAYS * 2}.`
               : 'A pontuação começa a contar a 1 de dezembro.'}
           </p>
         </div>
@@ -125,7 +125,7 @@ export function RankingTab({ notify }: { notify: (m: string) => void }) {
               <th className="px-3 py-3 text-right">Pontos</th>
               <th className="px-3 py-3 text-right">Dias</th>
               <th className="px-3 py-3 text-right">Cards</th>
-              <th className="px-5 py-3">Participação dia a dia (1–24 dez · dourado = fim de semana/feriado)</th>
+              <th className="px-5 py-3">Participação dia a dia (1–26 dez · dourado = fim de semana/feriado)</th>
             </tr>
           </thead>
           <tbody>

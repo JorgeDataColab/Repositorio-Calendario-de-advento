@@ -1,4 +1,5 @@
 import { config } from '../config.ts'
+import { ADVENT_DAYS } from '../../shared/calendarDays.ts'
 
 /**
  * Datas no fuso horário da aplicação (APP_TZ, por omissão Europe/Lisbon),
@@ -29,10 +30,10 @@ export function localParts(d: Date = now()) {
   return { date, time, adventDay: adventDayFor(date) }
 }
 
-/** 1–24 se a data for entre 1 e 24 de dezembro de 2026, senão null. */
+/** 1–26 se a data for entre 1 e 26 de dezembro de 2026, senão null. */
 export function adventDayFor(date: string): number | null {
   const [y, m, d] = date.split('-').map(Number)
-  return y === ADVENT_YEAR && m === 12 && d >= 1 && d <= 24 ? d : null
+  return y === ADVENT_YEAR && m === 12 && d >= 1 && d <= ADVENT_DAYS ? d : null
 }
 
 /**

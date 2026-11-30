@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { ChartIcon, LogoutIcon, ResetIcon } from './Icons'
+import { ADVENT_DAYS } from '../../shared/calendarDays'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -163,7 +164,7 @@ export function Hero() {
         <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-pine-deep sm:text-sm sm:tracking-[0.32em]">
           Calendário de Advento Data CoLAB <span className="text-pine">2026</span>
         </p>
-        <p className="text-sm text-pine-deep/60 sm:text-base">24 dias, 24 surpresas, um novo ano pela frente.</p>
+        <p className="text-sm text-pine-deep/60 sm:text-base">26 dias, 26 surpresas, um novo ano pela frente.</p>
       </motion.div>
 
       <motion.div
@@ -190,7 +191,7 @@ export function StatusRow({
   availableCount: number
   demo: boolean
 }) {
-  const pct = (openedCount / 24) * 100
+  const pct = (openedCount / ADVENT_DAYS) * 100
   return (
     <motion.section
       initial={{ opacity: 0, y: 16 }}
@@ -203,7 +204,7 @@ export function StatusRow({
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-pine-deep/50">Progresso</p>
           <p className="text-sm text-pine-deep/70" data-testid="progress-label">
             <span className="font-display text-3xl text-pine-deep tabular-nums">{openedCount}</span>
-            <span className="font-display text-xl text-pine-deep/40">/24</span>{' '}
+            <span className="font-display text-xl text-pine-deep/40">/{ADVENT_DAYS}</span>{' '}
             surpresas descobertas
           </p>
         </div>
@@ -211,7 +212,7 @@ export function StatusRow({
           className="mt-4 h-2 overflow-hidden rounded-full bg-pine-mist"
           role="progressbar"
           aria-valuemin={0}
-          aria-valuemax={24}
+          aria-valuemax={ADVENT_DAYS}
           aria-valuenow={openedCount}
           aria-label="Surpresas descobertas"
         >
@@ -224,9 +225,9 @@ export function StatusRow({
             {openedCount > 0 && <span className="absolute right-0 top-1/2 h-3 w-3 -translate-y-1/2 translate-x-1/2 rounded-full border-2 border-cream bg-gold" />}
           </motion.div>
         </div>
-        {/* 24 marcas, uma por dia */}
+        {/* uma marca por dia */}
         <div className="mt-2 flex justify-between px-px">
-          {Array.from({ length: 24 }, (_, i) => (
+          {Array.from({ length: ADVENT_DAYS }, (_, i) => (
             <span key={i} className={`h-1 w-px ${i < openedCount ? 'bg-pine' : 'bg-pine-deep/15'}`} />
           ))}
         </div>
