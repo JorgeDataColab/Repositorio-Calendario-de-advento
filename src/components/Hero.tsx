@@ -122,7 +122,7 @@ export function Headline({ size = 'hero', className = '' }: { size?: 'hero' | 'p
         Um Natal tranquilo,{' '}
         <span className="relative inline-block whitespace-nowrap">
           mesas cheias
-          <svg viewBox="0 0 300 14" preserveAspectRatio="none" className="absolute -bottom-1 left-0 h-[0.22em] w-full" aria-hidden>
+          <svg viewBox="0 0 300 14" preserveAspectRatio="none" className="absolute -bottom-[0.13em] left-0 h-[0.2em] w-full" aria-hidden>
             <motion.path
               d="M2 9 C 60 2, 120 13, 180 6 S 270 4, 298 8"
               fill="none"
