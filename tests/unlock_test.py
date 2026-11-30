@@ -5,9 +5,11 @@ base de dados, e verifica cada uma das 24 janelas.
 """
 import asyncio, datetime as dt, os, re, signal, subprocess, sys
 import requests
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _pg import fresh_db
 
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB = "/tmp/advunlock/db.sqlite"
+DBURL = fresh_db("advento_test_unlock")
 PORT = 3700
 BASE = f"http://localhost:{PORT}/api"
 results = []
@@ -19,7 +21,7 @@ def ok(c, m):
 
 
 def start(fake_now, tz=None):
-    env = dict(os.environ, DATABASE_PATH=DB, PORT=str(PORT), APP_FAKE_NOW=fake_now, NODE_ENV="development", SETUP_TOKEN="tok-unlock")
+    env = dict(os.environ, DATABASE_URL=DBURL, PORT=str(PORT), APP_FAKE_NOW=fake_now, NODE_ENV="development", SETUP_TOKEN="tok-unlock")
     if tz:
         env["TZ"] = tz  # fuso do sistema do servidor (não deve importar: conta APP_TZ)
     p = subprocess.Popen(["node", "build/index.js"], cwd=APP, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -57,7 +59,6 @@ def check(label, fake_now, expected_open, tz=None):
         p.wait(5)
 
 
-os.system("rm -rf /tmp/advunlock")
 # preparação: administrador + colaborador
 p = start("2026-11-30T10:00:00Z")
 adm = requests.Session(); adm.headers["Origin"] = f"http://localhost:{PORT}"
@@ -96,6 +97,18 @@ async def browser_clock():
         await pg.wait_for_timeout(2000)
         ok(await pg.locator("[data-testid=surprise-modal]").count() == 0, "link direto #dia-20 não abre uma janela futura")
         ok(await pg.locator("[data-testid=demo-toggle]").count() == 0, "colaborador não tem modo demonstração")
+
+        # Página aberta de um dia para o outro: o servidor passa para 10 dez
+        global p
+        p.send_signal(signal.SIGTERM); p.wait(5)
+        p = start("2026-12-10T08:00:00Z")
+        await pg.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+        await pg.wait_for_timeout(2500)
+        from _pg import connect
+        days = [r[0] for r in connect(DBURL).execute(
+            "select a.date from access_log a join users u on u.id = a.user_id where u.email = 'colab@datacolab.pt' order by a.date")]
+        ok("2026-12-10" in days, f"página aberta de um dia para o outro regista a entrada do novo dia ({days[-2:]})")
+        ok(await pg.locator('[data-state="locked"]').count() == 14, "e desbloqueia a janela do novo dia sem recarregar")
         await b.close()
 
 

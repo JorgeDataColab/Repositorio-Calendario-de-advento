@@ -1,184 +1,170 @@
-# Calendário de Advento 2026 — versão 2 (privada, com login e administração)
+# Calendário de Advento 2026 — Data CoLAB
 
 > «Um Natal tranquilo, mesas cheias e um 2027 com tudo o que ainda está por fazer. Obrigado por este ano connosco.»
 
-Calendário de advento interativo, acessível apenas a utilizadores autenticados, com registo diário de entradas e painel de administração para acompanhar a adesão dos colaboradores.
+Calendário de advento interativo e privado.
+
+- Cada colaborador entra com a sua conta @datacolab.pt e abre uma janela por dia.
+- A plataforma regista as entradas diárias.
+- O painel de administração mostra a adesão e a classificação.
 
 ## Arquitetura
 
 | Camada | Tecnologia |
 |---|---|
 | Frontend | React + TypeScript, Tailwind CSS, Framer Motion (Vite) |
-| Servidor | Node.js + Express (TypeScript) |
-| Base de dados | SQLite (better-sqlite3), num ficheiro persistente |
-| Validação | zod, no servidor |
+| API | Node.js + Express (TypeScript), validação com zod |
+| Base de dados | PostgreSQL (Neon no Vercel); PGlite (Postgres embebido) em desenvolvimento |
+| Publicação | Vercel (recomendado), Docker, Render |
 
 ```
 server/
-  index.ts            → servidor HTTP: API + ficheiros do calendário, cabeçalhos de segurança
-  config.ts           → variáveis de ambiente
-  db.ts               → ligação SQLite e migrações numeradas (nunca apagam dados)
-  lib/passwords.ts    → hashing scrypt com sal por utilizador
-  lib/auth.ts         → sessões, permissões, proteção CSRF, limite de tentativas
-  lib/time.ts         → datas no fuso APP_TZ, desbloqueio das janelas
-  lib/validation.ts   → regras de validação
-  routes/auth.ts      → configuração inicial, login, logout, recuperação, mudar palavra-passe
-  routes/calendar.ts  → calendário, check-in, abrir janela, reiniciar progresso
-  routes/admin.ts     → indicadores, presenças, classificação, utilizadores, histórico, contas, CSV
-  content/surprises.ts→ as 24 surpresas (ficam no servidor)
-  cli/create-admin.ts → criar administrador pela linha de comandos
-shared/types.ts       → tipos partilhados servidor/browser
-src/
-  App.tsx             → decide o ecrã: configuração inicial → login → calendário / painel
-  pages/LoginPage.tsx, SetupPage.tsx, AuthLayout.tsx
-  pages/CalendarPage.tsx → o calendário (componentes da versão 1 reutilizados)
-  pages/admin/        → painel: visão geral, gráfico, utilizadores, histórico, pedidos
-  components/         → Door, SurpriseModal, Hero (novo título), Ambient, Icons, Form
+  app.ts               → aplicação Express: API /api/*, cabeçalhos de segurança
+  index.ts             → servidor Node (desenvolvimento, Docker)
+  vercel-entry.cjs     → entrada da função do Vercel
+  config.ts            → variáveis de ambiente
+  db.ts                → ligação Postgres/PGlite e migrações (nunca apagam dados)
+  lib/                 → palavras-passe (scrypt), sessões, limites de tentativas, datas, validação
+  routes/              → auth, calendar (check-in, abrir janelas), admin (painel, classificação, CSV)
+  content/surprises.ts → as 24 surpresas (ficam no servidor)
+  cli/create-admin.ts  → criar administrador pela linha de comandos
+scripts/build-vercel.mjs → gera .vercel/output (Build Output API v3)
+shared/types.ts        → tipos partilhados servidor/browser
+src/                   → frontend: login, calendário, painel de administração
+tests/                 → testes (Python + Playwright) contra Postgres
 ```
+
+## Publicar no Vercel
+
+### 1. Importar o repositório
+
+1. Em vercel.com → **Add New… → Project**, importa este repositório.
+2. Não mudes as definições de build. O `vercel.json` já indica o comando `npm run build:vercel`, que gera o site e a função da API.
+
+### 2. Ligar a base de dados (obrigatório)
+
+1. No projeto do Vercel, abre **Storage → Create Database → Neon (Postgres)**. A Neon tem plano gratuito.
+2. Liga a base de dados ao projeto, em todos os ambientes. O Vercel cria sozinho a variável `DATABASE_URL`.
+
+Sem este passo, a app mostra «A base de dados ainda não está configurada».
+
+### 3. Definir variáveis (Settings → Environment Variables)
+
+| Variável | Valor | Obrigatória |
+|---|---|---|
+| `DATABASE_URL` | criada pela Neon | sim |
+| `SETUP_TOKEN` | um código longo e secreto, para criar o primeiro administrador | recomendada |
+| `ALLOWED_EMAIL_DOMAINS` | `datacolab.pt` (já é o valor por omissão em produção) | não |
+| `APP_TZ` | `Europe/Lisbon` (já é o valor por omissão) | não |
+
+### 4. Publicar e criar o administrador
+
+1. Faz **Redeploy**, para as variáveis entrarem em vigor.
+2. Abre o endereço da app. Aparece o ecrã **Configuração inicial**.
+3. Introduz o `SETUP_TOKEN`, o teu nome, o teu email @datacolab.pt e uma palavra-passe.
+4. Depois, no painel, cria as contas dos colaboradores em **Utilizadores → Novo utilizador**.
+
+Para verificar o estado da API e da base de dados, abre `https://<o-teu-dominio>/api/health`.
 
 ## Segurança
 
-- **Palavras-passe** guardadas com **scrypt** (N=2¹⁵, sal aleatório). Nunca em texto simples. Mínimo de 10 caracteres, com letras e números.
-- **Sessões** com cookie `httpOnly`, `SameSite=Lax` e `Secure` em produção. Na base de dados guarda-se só o hash SHA-256 do token. As sessões expiram ao fim de 7 dias sem atividade.
-- **Rotas protegidas no servidor.** Sem sessão, a API responde 401. Um utilizador comum que chame rotas de administração recebe 403.
-- **O conteúdo das janelas futuras nunca chega ao browser.** O servidor só envia o texto das janelas já desbloqueadas. O modo demonstração existe apenas para administradores.
-- **Proteção CSRF.** Os pedidos que alteram dados têm de vir da mesma origem e ter corpo JSON.
-- **Força bruta.** Ao fim de 8 tentativas falhadas, o acesso fica bloqueado durante 15 minutos (por IP e por conta).
-- **Mensagens de erro** genéricas, que não revelam se uma conta existe. A verificação demora o mesmo tempo, exista ou não a conta.
-- **Ao desativar uma conta ou mudar-lhe a palavra-passe**, as sessões abertas dessa conta terminam.
-- **Cabeçalhos de segurança:** CSP, X-Frame-Options, nosniff, Referrer-Policy e HSTS.
-- **Configuração inicial segura.** Não há credenciais pré-definidas. O primeiro administrador é criado com um **código de uso único**, que aparece apenas no registo do servidor (ou é definido em `SETUP_TOKEN`). Em alternativa, pode ser criado com `npm run create-admin`.
+- **Palavras-passe:**
+  - guardadas com **scrypt** e sal aleatório;
+  - mínimo de 10 caracteres, com letras e números.
+- **Sessões:**
+  - cookie `httpOnly`, `Secure` e `SameSite=Lax`;
+  - na base de dados fica só o hash do token;
+  - expiram ao fim de 7 dias sem atividade.
+- **Rotas protegidas no servidor:**
+  - 401 sem sessão;
+  - 403 para quem não é administrador.
+- **Janelas futuras:** o servidor nunca envia o conteúdo de uma janela futura. Um colaborador só abre o dia atual e os anteriores, no fuso de Lisboa.
+- **CSRF:** os pedidos que alteram dados têm de vir da mesma origem e ter corpo JSON.
+- **Tentativas de login:** os limites ficam guardados na base de dados, com uma janela de 15 minutos:
 
-## Registo de entradas (check-in)
+| Limite | Falhas permitidas |
+|---|---|
+| Mesma pessoa, a partir do mesmo IP | 8 |
+| Mesma conta, de qualquer IP | 30 |
+| Mesmo IP, para todas as contas | 100 |
 
-Cada vez que um utilizador autenticado abre o calendário, fica registado: **utilizador, data, hora e dia do advento** (tabela `access_log`, no fuso `APP_TZ`).
+  Assim, os enganos de um colega não bloqueiam o escritório inteiro.
+- **Mensagens de erro:**
+  - não revelam se uma conta existe;
+  - a exportação CSV está protegida contra fórmulas do Excel.
+- **Cabeçalhos:**
+  - CSP, X-Frame-Options, HSTS;
+  - `noindex`, para a página não aparecer nos motores de busca.
+- **Primeiro administrador:** é criado com um código de uso único (`SETUP_TOKEN`, ou um código gerado e escrito apenas nos registos do servidor). Não há credenciais pré-definidas no código.
 
-- Há **uma linha por sessão e por dia**, por isso recarregar a página não duplica o registo.
-- **Sessões** é o número de linhas. **Utilizadores únicos** é o número de pessoas diferentes. São medidas separadas: a participação diária conta cada pessoa uma só vez.
-- As métricas de adesão contam apenas contas com o perfil «utilizador». Os administradores não entram nas estatísticas.
-- Classificação da participação de cada pessoa:
+## Registo de entradas e classificação
+
+**Check-in**
+
+- Fica registada uma linha por sessão e por dia, com utilizador, data, hora e dia do advento.
+- O registo é feito ao abrir o calendário. Também é feito quando o dia muda com a página aberta.
+- **Sessões** e **pessoas únicas** são contadas em separado.
+
+**Classificação**
+
+- **1 ponto** por cada dia em que a pessoa entrou.
+- **1 ponto** por cada card aberta.
+- Máximo de 48 pontos.
+- O botão «Reiniciar» do calendário volta a fechar as janelas no ecrã, mas não apaga os pontos.
+
+**Participação**
 
 | Classificação | Critério |
 |---|---|
-| **Regular** | Entrou em pelo menos 60% dos últimos 7 dias |
-| **Deixou de aceder** | Sem entradas há 3 dias ou mais |
-| **Nunca entrou** | Ainda não abriu o calendário |
-| **Ocasional** | Os restantes casos |
+| Regular | Entrou em 60% ou mais dos últimos 7 dias |
+| Ocasional | Os restantes casos |
+| Deixou de aceder | Sem entradas há 3 dias ou mais |
+| Nunca entrou | Ainda não abriu o calendário |
 
-## Classificação por pontos
+Os administradores não entram nas estatísticas.
 
-Separador **Classificação** do painel (colaboradores; administradores excluídos):
-
-- **1 ponto** por cada dia do advento (1–24 dez) em que a pessoa entrou no calendário. Várias entradas no mesmo dia contam uma só vez.
-- **1 ponto** por cada card aberta, mesmo que seja aberta num dia posterior.
-- **Máximo: 48 pontos.** O painel mostra também o máximo possível até ao dia de hoje.
-
-O separador inclui:
-
-- pódio dos três primeiros;
-- posição (os empates partilham o lugar);
-- grelha dia a dia com o que cada pessoa fez em cada um dos 24 dias;
-- filtro **«Entraram todos os dias»**;
-- exportação para CSV.
-
-## Recuperar palavra-passe
-
-A aplicação não envia emails. O pedido feito em «Esqueceste-te da palavra-passe?» aparece no separador **Pedidos de acesso** do painel. O administrador define aí uma nova palavra-passe e entrega-a à pessoa. Depois, cada utilizador pode mudá-la em «Alterar palavra-passe», no rodapé do calendário.
+**Recuperar palavra-passe:** o pedido aparece no separador **Pedidos de acesso** do painel. O administrador define aí uma nova palavra-passe.
 
 ## Desenvolvimento
 
 ```bash
 npm install
-cp .env.example .env        # ajustar se necessário
-npm run dev:server          # API em http://localhost:3000 (mostra o código de configuração)
-npm run dev                 # calendário em http://localhost:5173 (encaminha /api para :3000)
+cp .env.example .env
+npm run dev:server   # API em http://localhost:3000 (Postgres embebido; mostra o código de configuração)
+npm run dev          # calendário em http://localhost:5173
 ```
 
-## Produção
-
-```bash
-npm run build               # compila o frontend (dist/) e o servidor (build/)
-npm start                   # serve tudo na porta PORT
-```
-
-**Primeiro arranque:** abre o endereço da app e introduz o código de configuração que aparece no registo do servidor (ou o valor de `SETUP_TOKEN`). Em alternativa:
-
-```bash
-npm run create-admin -- --name "Nome Apelido" --email nome@empresa.pt
-```
-
-### Onde alojar
-
-A app precisa de um **servidor Node a correr continuamente** e de um **disco persistente** para a base de dados. O Netlify e o Vercel alojam só páginas estáticas e funções sem disco, por isso **não servem para esta versão**. Opções adequadas:
-
-- **Render.** O `render.yaml` incluído cria o serviço Docker, um disco de 1 GB em `/data` e um `SETUP_TOKEN` aleatório, que fica visível nas variáveis de ambiente do serviço.
-- **Railway, Fly.io**, uma VPS ou um servidor interno. Usa o `Dockerfile` e monta um volume em `/data`.
-
-### Variáveis de ambiente
-
-Ver `.env.example`. As mais importantes:
-
-| Variável | Função |
-|---|---|
-| `DATABASE_PATH` | Ficheiro da base de dados, num volume persistente |
-| `APP_TZ` | Fuso horário (por omissão `Europe/Lisbon`) |
-| `ALLOWED_EMAIL_DOMAINS` | Domínios de email aceites nas contas (`datacolab.pt` por omissão no Docker/Render) |
-| `TRUST_PROXY=true` | Necessária atrás de um proxy HTTPS |
-| `SETUP_TOKEN` | Opcional |
-
-### Cópias de segurança
-
-Copia o ficheiro `DATABASE_PATH`, por exemplo com `sqlite3 advento.db ".backup copia.db"`.
-
-**Atualizar a aplicação nunca apaga dados.** As migrações são numeradas e só acrescentam alterações.
-
-## Pré-visualização sem servidor
-
-`npm run build:preview` gera a pasta `dist-preview/`: o calendário e o painel a funcionar dentro do browser, com dados de exemplo e o dia 9 de dezembro simulado. Serve para mostrar a interface sem instalar o servidor, por exemplo num link de pré-visualização.
-
-**Não tem segurança nenhuma** e não serve para uso real. O build normal (`npm run build`) não inclui este modo.
+Para usar um Postgres local, define `DATABASE_URL` no `.env`.
 
 ## Testes
+
+Precisam de um Postgres acessível em `TEST_DATABASE_URL`. Por omissão: `postgres://postgres:postgres@localhost:5432/postgres`.
 
 ```bash
 pip install -r tests/requirements.txt
 python -m playwright install chromium
 npm run build
-npm test            # ou: npm run test:api | test:unlock | test:ui
+npm test
 ```
 
 | Ficheiro | O que cobre |
 |---|---|
-| `tests/api_test.py` | Segurança, permissões, contas, check-in, classificação e persistência após reinício (77 verificações) |
-| `tests/unlock_test.py` | Regra de desbloqueio (24 verificações) |
-| `tests/ui_test.py` | Fluxos completos no browser, em computador, tablet e telemóvel (37 verificações) |
+| `tests/api_test.py` | Segurança, permissões, contas, check-in, classificação, «Reiniciar», CSV, persistência |
+| `tests/unlock_test.py` | Desbloqueio dia a dia, meia-noite de Lisboa, relógio do utilizador, página aberta de um dia para o outro |
+| `tests/ui_test.py` | Fluxos no browser, em computador, tablet e telemóvel |
+| `tests/vercel_test.py` | O build do Vercel (`.vercel/output`) numa simulação local: rotas, função, cabeçalhos e o fluxo completo |
 
-O que o `tests/unlock_test.py` verifica:
-- um colaborador só abre a janela do dia e as anteriores;
-- a mudança dá-se à meia-noite exata de Lisboa;
-- o fuso horário do servidor não altera o resultado;
-- o relógio do computador do utilizador não conta;
-- o conteúdo das janelas futuras nunca é enviado ao browser.
+A integração contínua (`.github/workflows/ci.yml`) corre tudo isto com um Postgres em cada push.
 
-## Publicar no GitHub
+## Outras opções de alojamento
 
-O projeto já é um repositório Git, com um primeiro commit no ramo `main`.
+- **Docker:** `docker build -t advento . && docker run -p 3000:3000 -v advento-data:/data -e DATABASE_URL=… advento`
+- **Render:** `render.yaml`.
 
-1. No GitHub, cria um repositório **vazio**, sem README, sem .gitignore e sem licença. Exemplo: `datacolab/calendario-advento-2026`, de preferência **privado**.
-2. Na pasta do projeto:
-   ```bash
-   git remote add origin https://github.com/<organizacao>/<repositorio>.git
-   git push -u origin main
-   ```
-3. A integração contínua (`.github/workflows/ci.yml`) corre sozinha em cada push e em cada pull request:
-   - lint
-   - compilação do frontend e do servidor
-   - todos os testes
+Sem `DATABASE_URL`, o contentor usa Postgres embebido no volume `/data`.
 
-Não ficam no repositório:
-- `.env`
-- a base de dados (`data/`, `*.db`)
-- `node_modules`
-- as pastas compiladas
+## Pré-visualização sem servidor
 
-Os segredos, como `SETUP_TOKEN`, vão só para as variáveis de ambiente do alojamento.
+`npm run build:preview` gera `dist-preview/`: a interface com dados de exemplo, a funcionar só no browser e sem segurança.
+
+Serve apenas para mostrar o aspeto. O build normal não inclui este modo.

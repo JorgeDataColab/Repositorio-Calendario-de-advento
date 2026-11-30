@@ -7,7 +7,7 @@
  * A palavra-passe é pedida no terminal (sem eco) ou lida de ADMIN_PASSWORD.
  */
 import readline from 'node:readline'
-import { db, isoNow } from '../db.ts'
+import { closeDb, isoNow, ready, run } from '../db.ts'
 import { hashPassword } from '../lib/passwords.ts'
 import { emailSchema, nameSchema, optionalUsername, passwordSchema } from '../lib/validation.ts'
 
@@ -40,11 +40,14 @@ async function main() {
   const username = optionalUsername.parse(arg('username'))
   const password = passwordSchema.parse(process.env.ADMIN_PASSWORD ?? (await askHidden('Palavra-passe do administrador: ')))
   const t = isoNow()
-  db.prepare(
+  await ready()
+  await run(
     `INSERT INTO users (name, email, username, password_hash, role, active, created_at, updated_at)
-     VALUES (?, ?, ?, ?, 'admin', 1, ?, ?)`,
-  ).run(name, email, username, await hashPassword(password), t, t)
+     VALUES ($1, $2, $3, $4, 'admin', 1, $5, $5)`,
+    [name, email, username, await hashPassword(password), t],
+  )
   console.log(`Administrador criado: ${name} <${email}>`)
+  await closeDb()
 }
 
 main().catch((e) => {

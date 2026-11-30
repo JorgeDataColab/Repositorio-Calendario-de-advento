@@ -13,24 +13,28 @@
     "typecheck": "tsc -b && tsc -p tsconfig.server.json",
     "lint": "oxlint",
     "build:preview": "VITE_PREVIEW=1 vite build --mode preview --base ./ --outDir dist-preview",
-    "test": "python3 tests/api_test.py && python3 tests/unlock_test.py && python3 tests/ui_test.py",
+    "test": "python3 tests/api_test.py && python3 tests/unlock_test.py && python3 tests/ui_test.py && npm run build:vercel && python3 tests/vercel_test.py",
     "test:api": "python3 tests/api_test.py",
     "test:unlock": "python3 tests/unlock_test.py",
-    "test:ui": "python3 tests/ui_test.py"
+    "test:ui": "python3 tests/ui_test.py",
+    "build:web": "tsc -b && vite build",
+    "build:vercel": "tsc -p tsconfig.server.json && npm run build:web && node scripts/build-vercel.mjs",
+    "test:vercel": "npm run build:vercel && python3 tests/vercel_test.py"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@fontsource/noto-sans": "^5.3.0",
-    "better-sqlite3": "^13.2.0",
     "express": "^5.3.0",
     "framer-motion": "^14.14.0",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^9.6.0",
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api, setUnauthorizedHandler } from './lib/api'
+import { api, ApiError, setUnauthorizedHandler } from './lib/api'
 import type { Me } from '../shared/types'
 import { CalendarPage } from './pages/CalendarPage'
 import { LoginPage } from './pages/LoginPage'
@@ -30,6 +30,7 @@ function Screens() {
   const [me, setMe] = useState<Me | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [adminView, setAdminView] = useState(isAdminHash)
+  const [offlineReason, setOfflineReason] = useState<string | null>(null)
 
   const boot = useCallback(async () => {
     try {
@@ -42,7 +43,19 @@ function Screens() {
       } catch {
         setStatus('login')
       }
-    } catch {
+    } catch (e) {
+      // 503 = o servidor respondeu mas a base de dados não está disponível/configurada;
+      // 404 = a API não está publicada (ex.: só o site estático foi publicado).
+      const err = e as ApiError
+      setOfflineReason(
+        err.status === 503
+          ? err.message
+          : err.status === 404
+            ? 'O servidor da API não foi encontrado. Confirma que o projeto foi publicado com o build do Vercel (vercel.json).'
+            : err.status === 0
+              ? 'Sem ligação à internet ou ao servidor.'
+              : err.message,
+      )
       setStatus('offline')
     }
   }, [])
@@ -94,7 +107,12 @@ function Screens() {
     return (
       <div className="grid min-h-screen place-items-center bg-cream p-6 text-center font-sans text-pine-deep">
         <div>
-          <p className="font-display text-3xl">Sem ligação ao servidor</p>
+          <p className="font-display text-3xl">Não foi possível abrir o calendário</p>
+          {offlineReason && (
+            <p className="mx-auto mt-3 max-w-md text-sm text-pine-deep/70" data-testid="offline-reason">
+              {offlineReason}
+            </p>
+          )}
           <button type="button" onClick={boot} className="mt-4 h-11 rounded-full bg-pine-deep px-5 text-sm font-semibold text-cream">
             Tentar de novo
           </button>

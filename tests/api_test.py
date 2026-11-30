@@ -1,9 +1,11 @@
 """Testes de segurança, níveis de acesso, registo de entradas e persistência (API)."""
-import os, re, sqlite3, subprocess, sys, time, signal
+import os, re, subprocess, sys, time, signal
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _pg import connect, fresh_db
 import requests
 
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB = "/tmp/advtest/db.sqlite"
+DBURL = fresh_db("advento_test_api")
 PORT = 3200
 BASE = f"http://localhost:{PORT}/api"
 FAKE_NOW = "2026-12-09T10:00:00Z"  # 9 de dezembro, 10:00 em Lisboa
@@ -14,7 +16,7 @@ def ok(cond, msg):
     print(("PASS " if cond else "FAIL ") + msg, flush=True)
 
 def start():
-    env = dict(os.environ, DATABASE_PATH=DB, PORT=str(PORT), APP_FAKE_NOW=FAKE_NOW, NODE_ENV="development")
+    env = dict(os.environ, DATABASE_URL=DBURL, PORT=str(PORT), APP_FAKE_NOW=FAKE_NOW, NODE_ENV="development")
     p = subprocess.Popen(["node", "build/index.js"], cwd=APP, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     out = ""
     t0 = time.time()
@@ -33,7 +35,6 @@ def S():
     s.headers["Origin"] = f"http://localhost:{PORT}"
     return s
 
-os.system("rm -rf /tmp/advtest")
 p, log = start()
 token = re.search(r"Código de configuração \(uso único\): (\S+)", log)
 ok(token, "código de configuração gerado no arranque e escrito apenas no registo do servidor")
@@ -66,7 +67,7 @@ ok(create("Fraco", "fraco@empresa.pt", pw="curta").status_code == 400, "palavra-
 ok(create("Mau", "isto-nao-e-email").status_code == 400, "email inválido recusado no servidor")
 ok(admin.post(f"{BASE}/admin/users", json={"name": "X", "email": "y@y.pt", "password": "Natal2026abc", "role": "root"}).status_code == 400, "perfil inválido recusado")
 
-con = sqlite3.connect(DB)
+con = connect(DBURL)
 hashes = [r[0] for r in con.execute("select password_hash from users")]
 ok(all(h.startswith("scrypt$") for h in hashes) and not any("Natal2026abc" in h for h in hashes), "palavras-passe guardadas com hash scrypt (sem texto simples)")
 
@@ -80,7 +81,7 @@ ok(r.status_code == 200, "login com nome de utilizador")
 cookie = u1.cookies.get("advento_sid")
 sc = r.headers.get("set-cookie", "")
 ok("HttpOnly" in sc and "SameSite=Lax" in sc, "cookie de sessão httpOnly + SameSite")
-ok(cookie and not con.execute("select 1 from sessions where id = ?", (cookie,)).fetchone(), "token de sessão não é guardado em claro na base de dados")
+ok(cookie and not con.execute("select 1 from sessions where id = %s", (cookie,)).fetchone(), "token de sessão não é guardado em claro na base de dados")
 
 # ---- permissões
 ok(u1.get(f"{BASE}/admin/overview").status_code == 403, "utilizador comum não acede ao dashboard (403)")
@@ -140,11 +141,11 @@ ok(by["joao@empresa.pt"]["points"] == 0, "João: não entrou = 0 pontos")
 ok([r["rank"] for r in rk["rows"]] == [1, 2, 3], "ordenação por pontos")
 joao = by["joao@empresa.pt"]["id"]
 for d in range(1, 10):
-    con.execute("insert into access_log (user_id, session_id, date, time, advent_day, created_at) values (?,?,?,?,?,?)",
+    con.execute("insert into access_log (user_id, session_id, date, time, advent_day, created_at) values (%s,%s,%s,%s,%s,%s)",
                 (joao, f"t-{d}", f"2026-12-{d:02d}", "09:00:00", d, "x"))
 for d in (1, 2, 3):
-    con.execute("insert into door_opens (user_id, day, opened_at) values (?,?,?)", (joao, d, "x"))
-con.execute("insert into access_log (user_id, session_id, date, time, advent_day, created_at) values (?,?,?,?,?,?)",
+    con.execute("insert into door_opens (user_id, day, opened_at) values (%s,%s,%s)", (joao, d, "x"))
+con.execute("insert into access_log (user_id, session_id, date, time, advent_day, created_at) values (%s,%s,%s,%s,%s,%s)",
             (joao, "t-nov", "2026-11-30", "09:00:00", None, "x"))
 con.commit()
 rk = admin.get(f"{BASE}/admin/ranking").json(); by = {r["email"]: r for r in rk["rows"]}
@@ -152,12 +153,31 @@ j = by["joao@empresa.pt"]
 ok(j["points"] == 12 and j["rank"] == 1 and j["allDays"], "9 dias + 3 cards = 12 pontos, 1.º lugar, «todos os dias» (entradas fora do advento não contam)")
 ok([d["day"] for d in j["days"] if d["entered"] and d["card"]] == [1, 2, 3], "detalhe dia a dia (entrou + card)")
 ok(not by["rui@empresa.pt"]["allDays"], "quem falhou dias não aparece como «todos os dias»")
-con.execute("insert into door_opens (user_id, day, opened_at) values (?,?,?)", (by["marta@empresa.pt"]["id"], 1, "x")); con.commit()
+con.execute("insert into door_opens (user_id, day, opened_at) values (%s,%s,%s)", (by["marta@empresa.pt"]["id"], 1, "x")); con.commit()
 rk = admin.get(f"{BASE}/admin/ranking").json()
 ok([r["rank"] for r in rk["rows"]][1:] == [2, 2], "empate partilha a posição (2, 2)")
 csv = admin.get(f"{BASE}/admin/export/ranking.csv")
 ok(csv.status_code == 200 and "Pontos" in csv.text and "João Reis" in csv.text, "exportação CSV da classificação")
 ok(u1.get(f"{BASE}/admin/ranking").status_code == 403, "utilizador comum não vê a classificação (403)")
+
+# ---- «Reiniciar» fecha as janelas no ecrã mas não apaga pontos
+pts_before = {r["email"]: r["points"] for r in admin.get(f"{BASE}/admin/ranking").json()["rows"]}["rui@empresa.pt"]
+ok(u1.delete(f"{BASE}/progress").status_code == 200, "reiniciar progresso")
+ok(all(d["state"] != "opened" for d in u1.get(f"{BASE}/calendar").json()["doors"]), "depois de reiniciar, as janelas aparecem fechadas")
+pts_after = {r["email"]: r["points"] for r in admin.get(f"{BASE}/admin/ranking").json()["rows"]}["rui@empresa.pt"]
+ok(pts_after == pts_before, f"«Reiniciar» não apaga pontos da classificação ({pts_before} → {pts_after})")
+u1.post(f"{BASE}/doors/9/open", json={})
+ok(any(d["state"] == "opened" for d in u1.get(f"{BASE}/calendar").json()["doors"]), "reabrir a janela depois de reiniciar")
+
+# ---- ativar/desativar não apaga o nome de utilizador
+rid = [u for u in admin.get(f"{BASE}/admin/users").json()["users"] if u["email"] == "rui@empresa.pt"][0]["id"]
+admin.patch(f"{BASE}/admin/users/{rid}", json={"active": False}); admin.patch(f"{BASE}/admin/users/{rid}", json={"active": True})
+ok(con.execute("select username from users where id = %s", (rid,)).fetchone()[0] == "rui", "desativar e reativar mantém o nome de utilizador")
+
+# ---- exportação CSV protegida contra fórmulas
+admin.post(f"{BASE}/admin/users", json={"name": "=HYPERLINK(1)", "email": "formula@empresa.pt", "password": "Natal2026abc"})
+csvtxt = admin.get(f"{BASE}/admin/export/ranking.csv").text
+ok("\"'=HYPERLINK(1)\"" in csvtxt, "CSV: nomes que começam por = são exportados como texto")
 
 # ---- desativar / palavra-passe / eliminar
 marta_id = [u for u in users if u["email"] == "marta@empresa.pt"][0]["id"]
@@ -189,6 +209,8 @@ ok(form.status_code == 415, "pedidos não-JSON recusados")
 codes = [S().post(f"{BASE}/auth/login", json={"identifier": "joao@empresa.pt", "password": f"errada{i}xxxx"}).status_code for i in range(9)]
 ok(codes[-1] == 429, f"força bruta travada após 8 tentativas ({codes[-3:]})")
 ok(S().post(f"{BASE}/auth/login", json={"identifier": "joao@empresa.pt", "password": "Natal2026abc"}).status_code == 429, "conta bloqueada temporariamente mesmo com a palavra-passe certa")
+ok(S().post(f"{BASE}/auth/login", json={"identifier": "rui", "password": "NovaSenha2027"}).status_code == 200,
+   "os enganos de um colega não bloqueiam outra pessoa no mesmo IP (escritório/VPN)")
 
 # ---- persistência: reiniciar o servidor
 joao_id = [u for u in users if u["email"] == "joao@empresa.pt"][0]["id"]

@@ -39,9 +39,15 @@ export function useAdvent(isAdmin: boolean) {
   }, [demo, load])
 
   // Volta a perguntar ao servidor de 5 em 5 minutos (desbloqueio à meia-noite sem recarregar)
+  // …e também quando se volta ao separador (ex.: computador acordado no dia seguinte)
   useEffect(() => {
     const id = window.setInterval(() => load(demo), 5 * 60_000)
-    return () => window.clearInterval(id)
+    const onVisible = () => document.visibilityState === 'visible' && load(demo)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.clearInterval(id)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
   }, [demo, load])
 
   /** Marca a janela como aberta (otimista) e confirma no servidor. */

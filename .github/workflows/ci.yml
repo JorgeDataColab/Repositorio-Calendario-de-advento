@@ -1,4 +1,4 @@
-# Integração contínua: valida tipos, compila e corre todos os testes em cada push e pull request.
+# Integração contínua: lint, compilação (Node e Vercel) e todos os testes contra Postgres.
 name: CI
 
 on:
@@ -9,7 +9,18 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
 
@@ -36,5 +47,5 @@ jobs:
           pip install -r tests/requirements.txt
           python -m playwright install --with-deps chromium
 
-      - name: Testes (API, regras de desbloqueio e interface)
+      - name: Testes (API, desbloqueio, interface e simulação do Vercel)
         run: npm test

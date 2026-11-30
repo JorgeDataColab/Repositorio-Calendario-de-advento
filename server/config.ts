@@ -5,27 +5,43 @@ import path from 'node:path'
  */
 const env = process.env
 
+/** A correr no Vercel (funções serverless). */
+const isServerless = Boolean(env.VERCEL)
+const isProd = env.NODE_ENV === 'production' || isServerless
+
+function domains(): string[] {
+  const raw = env.ALLOWED_EMAIL_DOMAINS ?? (isProd ? 'datacolab.pt' : '')
+  if (raw.trim() === '*') return []
+  return raw
+    .split(',')
+    .map((d) => d.trim().toLowerCase().replace(/^@/, ''))
+    .filter(Boolean)
+}
+
 export const config = {
   port: Number(env.PORT ?? 3000),
-  isProd: env.NODE_ENV === 'production',
-  /** Ficheiro SQLite. Em produção deve estar num volume persistente (ex.: /data). */
-  databasePath: path.resolve(env.DATABASE_PATH ?? './data/advento.db'),
+  isProd,
+  isServerless,
+  /** Postgres (produção). No Vercel + Neon chega como DATABASE_URL ou POSTGRES_URL. */
+  databaseUrl: env.DATABASE_URL || env.POSTGRES_URL || '',
+  /** Sem DATABASE_URL (desenvolvimento): pasta da base de dados embebida PGlite. */
+  databasePath: path.resolve(env.DATABASE_PATH ?? './data/pglite'),
   /** Fuso horário usado para decidir "que dia é hoje" nos registos e no desbloqueio. */
   timeZone: env.APP_TZ ?? 'Europe/Lisbon',
   /** Duração de uma sessão sem atividade. */
   sessionDays: Number(env.SESSION_DAYS ?? 7),
   /** Cookie só por HTTPS. Ligado por omissão em produção. */
-  cookieSecure: env.COOKIE_SECURE ? env.COOKIE_SECURE === 'true' : env.NODE_ENV === 'production',
-  /** Atrás de um proxy (Render, Railway, Fly, Nginx…) para obter o IP real. */
-  trustProxy: env.TRUST_PROXY === 'true',
-  /** Token opcional para a configuração inicial. Se faltar, é gerado e mostrado no registo do servidor. */
+  cookieSecure: env.COOKIE_SECURE ? env.COOKIE_SECURE === 'true' : isProd,
+  /** Atrás de um proxy (Vercel, Render, Nginx…) para obter o IP real do visitante. */
+  trustProxy: env.TRUST_PROXY ? env.TRUST_PROXY === 'true' : isServerless,
+  /** Código opcional para a configuração inicial. Se faltar, é gerado, guardado e escrito no registo. */
   setupToken: env.SETUP_TOKEN,
-  /** Apenas fora de produção: fixa a data/hora atual (testes). */
-  fakeNow: env.NODE_ENV !== 'production' ? env.APP_FAKE_NOW : undefined,
-  /** Domínios de email aceites nas contas (ex.: datacolab.pt). Vazio = qualquer domínio. */
-  allowedEmailDomains: (env.ALLOWED_EMAIL_DOMAINS ?? '')
-    .split(',')
-    .map((d) => d.trim().toLowerCase().replace(/^@/, ''))
-    .filter(Boolean),
+  /** Apenas em desenvolvimento/testes: fixa a data/hora atual. */
+  fakeNow: !isProd ? env.APP_FAKE_NOW : undefined,
+  /**
+   * Domínios de email aceites nas contas. Em produção, por omissão, só @datacolab.pt.
+   * ALLOWED_EMAIL_DOMAINS=* aceita qualquer domínio.
+   */
+  allowedEmailDomains: domains(),
   staticDir: path.resolve(env.STATIC_DIR ?? './dist'),
 }

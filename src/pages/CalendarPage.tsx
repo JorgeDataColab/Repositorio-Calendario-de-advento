@@ -31,14 +31,17 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
   }, [])
 
   // ---------- Check-in: regista a entrada no calendário (uma vez por sessão e por dia) ----------
-  const checkedIn = useRef(false)
+  // Regista a entrada ao abrir o calendário e sempre que o dia (do servidor) muda com
+  // a página aberta — p. ex. um separador deixado aberto de um dia para o outro.
+  // O servidor ignora repetições na mesma sessão e no mesmo dia.
+  const checkedFor = useRef<string | null>(null)
   useEffect(() => {
-    if (checkedIn.current) return
-    checkedIn.current = true
+    if (!today || checkedFor.current === today) return
+    checkedFor.current = today
     api('/checkin', { method: 'POST', body: {} }).catch(() => {
-      checkedIn.current = false
+      checkedFor.current = null
     })
-  }, [])
+  }, [today])
 
   const byDay = useMemo(() => new Map((doors ?? []).map((d) => [d.day, d])), [doors])
   const [y, m, d] = (today ?? '').split('-').map(Number)

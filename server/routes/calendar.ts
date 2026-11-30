@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { db, isoNow } from '../db.ts'
+import { all, isoNow, run } from '../db.ts'
 import { requireUser } from '../lib/auth.ts'
 import { isDayUnlocked, localParts } from '../lib/time.ts'
 import { SURPRISES } from '../content/surprises.ts'
@@ -7,24 +7,26 @@ import type { CalendarDoor, CalendarResponse } from '../../shared/types.ts'
 
 /**
  * Calendário do utilizador autenticado.
- * O servidor decide o que está desbloqueado: o browser nunca recebe o
- * texto de uma janela futura (exceto administradores em modo demo).
+ * O servidor decide o que está desbloqueado: um colaborador só abre a janela
+ * do próprio dia e as anteriores, e o browser nunca recebe o texto de uma
+ * janela futura (exceto administradores em modo demonstração).
  */
 export const calendarRouter = Router()
 calendarRouter.use(requireUser)
 
-const openedDays = (userId: number) =>
-  new Set((db.prepare('SELECT day FROM door_opens WHERE user_id = ?').all(userId) as { day: number }[]).map((r) => r.day))
+/** Cards visíveis como abertas (as fechadas com «Reiniciar» contam para os pontos, mas aparecem fechadas). */
+const openedDays = async (userId: number) =>
+  new Set((await all<{ day: number }>('SELECT day FROM door_opens WHERE user_id = $1 AND closed_at IS NULL', [userId])).map((r) => r.day))
 
-calendarRouter.get('/calendar', (req, res) => {
+calendarRouter.get('/calendar', async (req, res) => {
   const user = req.user!
   const demo = user.role === 'admin' && req.query.demo === '1'
   const { date, adventDay } = localParts()
-  const opened = openedDays(user.id)
+  const opened = await openedDays(user.id)
 
   const doors: CalendarDoor[] = SURPRISES.map((s) => {
     const unlocked = demo || isDayUnlocked(s.day, date)
-    if (opened.has(s.day)) return { day: s.day, state: 'opened', surprise: s }
+    if (opened.has(s.day) && unlocked) return { day: s.day, state: 'opened', surprise: s }
     if (unlocked) return { day: s.day, state: 'available', surprise: s }
     return { day: s.day, state: 'locked' }
   })
@@ -34,24 +36,23 @@ calendarRouter.get('/calendar', (req, res) => {
 })
 
 /**
- * Check-in: chamado pelo browser sempre que o calendário é aberto.
- * Grava utilizador, data, hora e dia do advento. Uma linha por sessão e
- * por dia (recarregar a página não duplica), para separar "sessões" de
- * "utilizadores únicos".
+ * Check-in: chamado pelo browser quando o calendário é aberto e quando muda o
+ * dia com a página aberta. Grava utilizador, data, hora e dia do advento.
+ * Uma linha por sessão e por dia (recarregar não duplica), para separar
+ * "sessões" de "utilizadores únicos".
  */
-calendarRouter.post('/checkin', (req, res) => {
+calendarRouter.post('/checkin', async (req, res) => {
   const user = req.user!
   const { date, time, adventDay } = localParts()
-  const info = db
-    .prepare(
-      `INSERT OR IGNORE INTO access_log (user_id, session_id, date, time, advent_day, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    )
-    .run(user.id, user.sessionId, date, time, adventDay, isoNow())
-  res.json({ ok: true, recorded: info.changes === 1, date, time, adventDay })
+  const changes = await run(
+    `INSERT INTO access_log (user_id, session_id, date, time, advent_day, created_at)
+     VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (session_id, date) DO NOTHING`,
+    [user.id, user.sessionId, date, time, adventDay, isoNow()],
+  )
+  res.json({ ok: true, recorded: changes === 1, date, time, adventDay })
 })
 
-calendarRouter.post('/doors/:day/open', (req, res) => {
+calendarRouter.post('/doors/:day/open', async (req, res) => {
   const user = req.user!
   const day = Number(req.params.day)
   if (!Number.isInteger(day) || day < 1 || day > 24) return res.status(400).json({ error: 'Dia inválido.' })
@@ -60,12 +61,17 @@ calendarRouter.post('/doors/:day/open', (req, res) => {
   if (!demo && !isDayUnlocked(day, date)) {
     return res.status(403).json({ error: `Ainda não. Esta janela abre a ${day} de dezembro.` })
   }
-  db.prepare('INSERT OR IGNORE INTO door_opens (user_id, day, opened_at) VALUES (?, ?, ?)').run(user.id, day, isoNow())
+  // Primeira abertura fica registada (pontos); reabrir depois de «Reiniciar» só a mostra outra vez.
+  await run(
+    `INSERT INTO door_opens (user_id, day, opened_at) VALUES ($1, $2, $3)
+     ON CONFLICT (user_id, day) DO UPDATE SET closed_at = NULL`,
+    [user.id, day, isoNow()],
+  )
   res.json({ surprise: SURPRISES[day - 1] })
 })
 
-/** "Reiniciar a experiência": fecha de novo as janelas deste utilizador. */
-calendarRouter.delete('/progress', (req, res) => {
-  db.prepare('DELETE FROM door_opens WHERE user_id = ?').run(req.user!.id)
+/** "Reiniciar a experiência": volta a fechar as janelas no ecrã, sem apagar os pontos. */
+calendarRouter.delete('/progress', async (req, res) => {
+  await run('UPDATE door_opens SET closed_at = $1 WHERE user_id = $2 AND closed_at IS NULL', [isoNow(), req.user!.id])
   res.json({ ok: true })
 })

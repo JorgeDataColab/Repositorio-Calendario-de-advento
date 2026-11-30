@@ -1,23 +1,24 @@
 """Testes de interface (Playwright) + capturas. Dados de exemplo apenas para teste."""
-import asyncio, os, random, re, signal, sqlite3, subprocess, sys, time
+import asyncio, os, random, re, signal, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _pg import connect, fresh_db
 import requests
 from playwright.async_api import async_playwright
 
-APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); DB = "/tmp/advui/db.sqlite"; PORT = 3300
+APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); DB = fresh_db("advento_test_ui"); PORT = 3300
 URL = f"http://localhost:{PORT}/"; API = URL + "api"; SH = "/tmp/advento-shot-"
 results = []
 def ok(c, m):
     results.append((bool(c), m)); print(("PASS " if c else "FAIL ") + m, flush=True)
 
 def start(db=DB, port=PORT):
-    env = dict(os.environ, DATABASE_PATH=db, PORT=str(port), APP_FAKE_NOW="2026-12-09T10:00:00Z", NODE_ENV="development")
+    env = dict(os.environ, DATABASE_URL=db, PORT=str(port), APP_FAKE_NOW="2026-12-09T10:00:00Z", NODE_ENV="development")
     p = subprocess.Popen(["node", "build/index.js"], cwd=APP, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     out = ""
     while "a correr" not in out:
         out += p.stdout.readline()
     return p, out
 
-os.system("rm -rf /tmp/advui /tmp/advsetup")
 p, log = start()
 token = re.search(r"uso único\): (\S+)", log).group(1)
 
@@ -29,7 +30,7 @@ names = ["Rui Costa", "Marta Lopes", "João Reis", "Inês Santos", "Pedro Alves"
 for n in names:
     first = n.split()[0].lower().replace("ã", "a").replace("ê", "e").replace("é", "e").replace("ç", "c").replace("í", "i")
     s.post(f"{API}/admin/users", json={"name": n, "email": f"{first}@empresa.pt", "password": "Natal2026abc"})
-con = sqlite3.connect(DB)
+con = connect(DB)
 random.seed(4)
 ids = [r[0] for r in con.execute("select id from users where role='user' order by id")]
 profiles = [0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.6, 0.55, 0.5, 0.35, 0.3, 0.0, 0.0, 0.9]
@@ -39,10 +40,10 @@ for uid, prob in zip(ids, profiles):
             continue
         if uid == ids[0] or random.random() < prob:
             if uid == ids[0] or random.random() < 0.8:
-                con.execute("insert or ignore into door_opens (user_id, day, opened_at) values (?,?,?)", (uid, d, "2026-12-01T00:00:00Z"))
+                con.execute("insert into door_opens (user_id, day, opened_at) values (%s,%s,%s) on conflict do nothing", (uid, d, "2026-12-01T00:00:00Z"))
             n = 1 + (random.random() < 0.25)
             for k in range(n):
-                con.execute("insert into access_log (user_id, session_id, date, time, advent_day, created_at) values (?,?,?,?,?,?)",
+                con.execute("insert into access_log (user_id, session_id, date, time, advent_day, created_at) values (%s,%s,%s,%s,%s,%s)",
                             (uid, f"seed-{uid}-{d}-{k}", f"2026-12-{d:02d}", f"{random.randint(8, 18):02d}:{random.randint(0, 59):02d}:00", d, "2026-12-01T00:00:00Z"))
 con.execute("update users set created_at = '2026-11-28T10:00:00.000Z'")
 con.commit()
@@ -159,7 +160,7 @@ async def main():
             await ctx.close()
 
         # configuração inicial
-        p2, log2 = start("/tmp/advsetup/db.sqlite", 3301)
+        p2, log2 = start(fresh_db("advento_test_setup"), 3301)
         tok = re.search(r"uso único\): (\S+)", log2).group(1)
         ctx = await b.new_context(viewport={"width": 1440, "height": 900}); pg = await ctx.new_page()
         await pg.goto("http://localhost:3301/"); await pg.wait_for_timeout(1200)
