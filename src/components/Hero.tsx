@@ -38,7 +38,7 @@ export function TopBar({
   isAdmin: boolean
   demo: boolean
   onToggleDemo: () => void
-  onReset: () => void
+  onReset?: () => void
   onAdmin: () => void
   onLogout: () => void
 }) {
@@ -70,10 +70,12 @@ export function TopBar({
             <span className="hidden sm:inline">Demo</span>
           </button>
         )}
-        <button type="button" onClick={onReset} aria-label="Reiniciar experiência" data-testid="reset" className={barBtn}>
+        {onReset && (
+          <button type="button" onClick={onReset} aria-label="Reiniciar experiência" data-testid="reset" className={barBtn}>
           <ResetIcon className="h-4 w-4" />
           <span className="hidden md:inline">Reiniciar</span>
         </button>
+        )}
         {isAdmin && (
           <button type="button" onClick={onAdmin} aria-label="Administração" data-testid="admin-link" className={barBtn}>
             <ChartIcon className="h-4 w-4" />

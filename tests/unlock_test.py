@@ -101,7 +101,11 @@ try:
             txt = await pg.inner_text("[data-testid=closing]") if await pg.locator("[data-testid=closing]").count() else ""
             ok("O calendário do advento de 2026 terminou." in txt and "Feliz Ano Novo" in txt and await pg.locator("[data-testid=grid]").count() == 0,
                "ecrã de encerramento mostra a mensagem e esconde as portas")
-            await pg.screenshot(path="/tmp/advento-closing.png")
+            ok(await pg.locator("[data-testid=reset]").count() == 0, "encerrado: sem botão «Reiniciar»")
+            await pg.set_viewport_size({"width": 1280, "height": 800}); await pg.wait_for_timeout(1200)
+            await pg.screenshot(path="/tmp/advento-closing.png", full_page=True)
+            await pg.set_viewport_size({"width": 390, "height": 844}); await pg.wait_for_timeout(1200)
+            await pg.screenshot(path="/tmp/advento-closing-telemovel.png", full_page=True)
             await b.close()
     asyncio.run(closing_screen())
 finally:

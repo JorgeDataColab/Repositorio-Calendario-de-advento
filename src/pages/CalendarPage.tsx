@@ -155,7 +155,7 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
         isAdmin={isAdmin}
         demo={demo}
         onToggleDemo={toggleDemo}
-        onReset={() => setConfirmReset(true)}
+        onReset={closed.closed && !isAdmin ? undefined : () => setConfirmReset(true)}
         onAdmin={onAdmin}
         onLogout={onLogout}
       />
