@@ -17,7 +17,7 @@ export const SURPRISES: Surprise[] = [
     day: 1,
     category: "boasvindas",
     title: "A primeira janela",
-    message: "Bem-vindo ao calendário do advento da Data CoLab! Até ao Natal, abre-se uma janela nova todos os dias. Umas trazem um desafio, outras uma curiosidade, outras apenas um sorriso. O calendário começou num feriado, por isso hoje abres duas janelas: esta e a do dia 1.",
+    message: "Bem-vindo ao calendário do advento da Data CoLab! Até ao Natal, abre-se uma janela nova todos os dias. Umas trazem um desafio, outras uma curiosidade, outras apenas um sorriso. O calendário começou num feriado, por isso hoje abres duas janelas: esta e a do dia 2.",
     extra: { label: "Como funciona", text: "Uma janela por dia, sem espreitar as seguintes. As janelas de feriados e fins de semana ficam à tua espera até ao dia de trabalho seguinte. A última, a de 24, fica disponível até segunda-feira, dia 28. O link está sempre no grupo do Data CoLAB, no Teams." },
   },
   {
