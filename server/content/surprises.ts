@@ -121,7 +121,7 @@ export const SURPRISES: Surprise[] = [
   {
     day: 16,
     category: "recompensa",
-    title: "cinco minutos de balanço",
+    title: "Cinco minutos de balanço",
     message: "Vale cinco minutos para pensar no que correu bem este ano.",
     extra: { label: "Como usar", text: "Escolhe uma conquista tua de 2026, por pequena que seja, e guarda-a para a avaliação de fim de ano." },
   },
