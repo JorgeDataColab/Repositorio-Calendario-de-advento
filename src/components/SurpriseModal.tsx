@@ -168,7 +168,7 @@ export function SurpriseModal({ surprise, onClose, onNavigate, canPrev, canNext 
                 >
                   <h2
                     id="surprise-title"
-                    className={`font-display leading-[1.08] text-pine-deep ${
+                    className={`whitespace-pre-line font-display leading-[1.08] text-pine-deep ${
                       isFinale ? 'text-[1.9rem] sm:text-[2.3rem]' : 'text-[1.4rem] font-bold tracking-[-0.015em] sm:text-[1.65rem]'
                     }`}
                   >

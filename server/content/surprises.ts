@@ -17,7 +17,7 @@ export const SURPRISES: Surprise[] = [
     day: 1,
     category: "boasvindas",
     title: "A primeira janela",
-    message: "Bem-vindo ao calendário do advento da Data CoLab! Até ao Natal, abre-se uma janela nova todos os dias. Umas trazem um desafio, outras uma curiosidade, outras apenas um sorriso. O calendário começou num feriado, por isso hoje abres duas janelas: esta e a do dia 2.",
+    message: "Bem-vindo ao calendário do advento da Data CoLAB! Até ao Natal, abre-se uma janela nova todos os dias. Umas trazem um desafio, outras uma curiosidade, outras apenas um sorriso.\n\nO calendário começou num feriado, por isso hoje abres duas janelas: esta e a do dia 2.",
     extra: { label: "Como funciona", text: "Uma janela por dia, sem espreitar as seguintes. As janelas de feriados e fins de semana ficam à tua espera até ao dia de trabalho seguinte. A última, a de 24, fica disponível até segunda-feira, dia 28. O link está sempre no grupo do Data CoLAB, no Teams." },
   },
   {
@@ -136,7 +136,7 @@ export const SURPRISES: Surprise[] = [
     day: 18,
     category: "desafio",
     title: "A banda sonora da equipa",
-    message: "Partilha no chat da Data CoLab uma música de que gostes. Pode ser natalícia ou não ter nada a ver.",
+    message: "Partilha no chat da Data CoLAB uma música de que gostes. Pode ser natalícia ou não ter nada a ver.",
     extra: { label: "Objetivo", text: "No fim do dia, temos a playlist da equipa." },
   },
   {
@@ -164,7 +164,7 @@ export const SURPRISES: Surprise[] = [
     day: 22,
     category: "desafio",
     title: "Um filme para as férias",
-    message: "Partilha no chat da Data CoLab um filme de que gostes. Com as férias à porta, fica feita a lista da equipa.",
+    message: "Partilha no chat da Data CoLAB um filme de que gostes. Com as férias à porta, fica feita a lista da equipa.",
     extra: { label: "Bónus", text: "Se for natalício, ainda melhor." },
   },
   {
@@ -179,6 +179,6 @@ export const SURPRISES: Surprise[] = [
     category: "natal",
     title: "O bom presente",
     message: "Que este Natal traga os presentes que não vêm embrulhados: tempo, presença e momentos que ficam.",
-    extra: { label: "Obrigado", text: "Por teres aberto as janelas até aqui, e por cada dia deste ano em equipa. Feliz Natal, de toda a Data CoLab." },
+    extra: { label: "Obrigado", text: "Por teres aberto as janelas até aqui, e por cada dia deste ano em equipa. Feliz Natal, de toda a Data CoLAB." },
   },
 ]

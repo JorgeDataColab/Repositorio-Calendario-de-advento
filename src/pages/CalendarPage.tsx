@@ -274,7 +274,6 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
           <button type="button" onClick={() => setPwOpen(true)} className="font-semibold text-pine-deep/70 underline-offset-4 hover:underline">
             Alterar palavra-passe
           </button>
-          <span>Feito com calma, sem reuniões urgentes.</span>
         </p>
       </footer>
 
