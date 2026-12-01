@@ -14,7 +14,7 @@ export function Brand({ suffix }: { suffix?: string }) {
         </svg>
       </span>
       <span className="text-sm font-semibold tracking-tight text-pine-deep">
-        Advento <span className="text-pine">’26</span>
+        Advento <span className="text-pine">2026</span>
         {suffix && <span className="ml-2 font-medium text-pine-deep/50">· {suffix}</span>}
       </span>
     </div>
@@ -163,7 +163,7 @@ export function Hero() {
         <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-pine-deep sm:text-sm sm:tracking-[0.32em]">
           Calendário de Advento Data CoLAB <span className="text-pine">2026</span>
         </p>
-        <p className="text-sm text-pine-deep/60 sm:text-base">26 dias, 26 surpresas, um novo ano pela frente.</p>
+        <p className="text-sm text-pine-deep/60 sm:text-base">24 dias, 24 surpresas, um novo ano pela frente.</p>
       </motion.div>
 
       <motion.div
