@@ -122,12 +122,12 @@ export function Headline({ size = 'hero', className = '' }: { size?: 'hero' | 'p
         Um Natal tranquilo,{' '}
         <span className="relative inline-block whitespace-nowrap">
           mesas cheias
-          <svg viewBox="0 0 300 14" preserveAspectRatio="none" className="absolute -bottom-[0.13em] left-0 h-[0.2em] w-full" aria-hidden>
+          <svg viewBox="0 0 300 14" preserveAspectRatio="none" className="absolute -bottom-[0.13em] left-0 h-[0.2em] w-full overflow-visible" aria-hidden>
             <motion.path
               d="M2 9 C 60 2, 120 13, 180 6 S 270 4, 298 8"
               fill="none"
               stroke="#E5C87D"
-              strokeWidth="3"
+              strokeWidth="4.5"
               strokeLinecap="round"
               initial={{ pathLength: 0 }}
               animate={{ pathLength: 1 }}
@@ -141,7 +141,7 @@ export function Headline({ size = 'hero', className = '' }: { size?: 'hero' | 'p
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.9, delay: 0.6, ease }}
-        className={`mt-5 flex items-center gap-3 font-display leading-tight sm:mt-7 ${small} ${size === 'hero' ? 'text-pine' : 'text-[#5fd0bb]'}`}
+        className={`mt-5 flex items-center gap-3 font-display !font-semibold !tracking-[-0.01em] leading-tight sm:mt-7 ${small} ${size === 'hero' ? 'text-pine' : 'text-[#5fd0bb]'}`}
       >
         <Sparkle className="h-[0.8em] w-[0.8em] shrink-0 text-gold" />
         Obrigado por este ano connosco.
