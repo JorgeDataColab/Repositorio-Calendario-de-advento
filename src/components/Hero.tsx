@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ChartIcon, LogoutIcon, ResetIcon } from './Icons'
+import { ChartIcon, LogoutIcon, Ornament, ResetIcon } from './Icons'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -201,6 +201,9 @@ export function StatusRow({
       className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8"
     >
       <div className="relative overflow-hidden rounded-3xl bg-pine-deep p-5 text-cream sm:p-6">
+        {/* elementos natalícios, como nas portas */}
+        <Ornament variant={1} className="pointer-events-none absolute -bottom-3 right-16 h-28 w-20 text-cream/20 sm:right-24 sm:h-32 sm:w-24" />
+        <Ornament variant={0} className="pointer-events-none absolute -top-1 right-4 h-28 w-16 text-gold/40 sm:right-8 sm:h-32 sm:w-20" />
         <p className="relative text-[11px] font-bold uppercase tracking-[0.2em] text-pine-mist/60">
           {daysToXmas > 0 ? 'Contagem decrescente' : 'Hoje'}
         </p>
