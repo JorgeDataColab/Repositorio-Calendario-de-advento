@@ -4,8 +4,8 @@ import { Door } from '../components/Door'
 import { SurpriseModal } from '../components/SurpriseModal'
 import { Hero, StatusRow, TopBar } from '../components/Hero'
 import { ConfirmDialog, Snowfall, Toast } from '../components/Ambient'
-import { LAYOUT, TOTAL_DAYS, YEAR, daysUntilChristmas, formatUnlock } from '../lib/calendar'
-import { useAdvent, useNow } from '../hooks/useAdvent'
+import { LAYOUT, TOTAL_DAYS, YEAR, daysUntilDay24, formatUnlock } from '../lib/calendar'
+import { useAdvent } from '../hooks/useAdvent'
 import { api } from '../lib/api'
 import type { Me } from '../../shared/types'
 import { MyPasswordDialog } from './admin/Dialogs'
@@ -17,7 +17,6 @@ import { MyPasswordDialog } from './admin/Dialogs'
 export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () => void; onAdmin: () => void }) {
   const isAdmin = me.role === 'admin'
   const { doors, today, demo, error, open, setDemo, reset, closed } = useAdvent(isAdmin)
-  const now = useNow()
   const [activeDay, setActiveDay] = useState<number | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -45,7 +44,8 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
 
   const byDay = useMemo(() => new Map((doors ?? []).map((d) => [d.day, d])), [doors])
   const [y, m, d] = (today ?? '').split('-').map(Number)
-  const todayDay = y === YEAR && m === 12 ? d : now.getFullYear() === YEAR && now.getMonth() === 11 ? now.getDate() : null
+  // «Hoje» vem sempre do servidor (nunca do relógio do computador)
+  const todayDay = y === YEAR && m === 12 ? d : null
   const availableCount = (doors ?? []).filter((x) => x.state === 'available').length
   const openedSorted = useMemo(() => (doors ?? []).filter((x) => x.state === 'opened').map((x) => x.day), [doors])
   const openedCount = openedSorted.length
@@ -185,7 +185,7 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
         </main>
       ) : (
         <>
-      <StatusRow daysToXmas={daysUntilChristmas(today ? new Date(`${today}T12:00:00`) : now)} availableCount={availableCount} started={(doors ?? []).some((x) => x.state !== 'locked')} demo={demo} />
+      {today && <StatusRow daysToXmas={daysUntilDay24(today)} availableCount={availableCount} started={(doors ?? []).some((x) => x.state !== 'locked')} demo={demo} />}
 
       <main className="relative z-10 mx-auto max-w-6xl px-5 pb-16 pt-10 sm:px-8 sm:pt-12">
         {closed.closed && isAdmin && (

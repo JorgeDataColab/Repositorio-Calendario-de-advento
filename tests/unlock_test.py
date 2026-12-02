@@ -113,6 +113,26 @@ try:
 finally:
     p.send_signal(signal.SIGTERM); p.wait(5)
 
+# Exemplo real: hoje é 2 dez no servidor e o portátil está em 6 dez
+p = start("2026-12-02T10:00:00Z")
+try:
+    async def laptop_ahead():
+        from playwright.async_api import async_playwright
+        async with async_playwright() as pw:
+            b = await pw.chromium.launch(); pg = await b.new_page()
+            await pg.clock.set_fixed_time(dt.datetime(2026, 12, 6, 12, 0))
+            await pg.goto(f"http://localhost:{PORT}/")
+            await pg.fill("input[name=identifier]", "colab@datacolab.pt"); await pg.fill("input[name=password]", "Natal2026abc")
+            await pg.click("button[type=submit]"); await pg.wait_for_timeout(2500)
+            cd = await pg.inner_text("[data-testid=countdown]")
+            ok(cd.strip() == "22", f"servidor a 2 dez, portátil a 6 dez: contagem diz 22 dias até 24 dez ({cd})")
+            locked = await pg.locator('[data-state="locked"]').count()
+            ok(locked == 22, f"servidor a 2 dez, portátil a 6 dez: só 1 e 2 abertos, 3–24 fechados ({locked} fechadas)")
+            await b.close()
+    asyncio.run(laptop_ahead())
+finally:
+    p.send_signal(signal.SIGTERM); p.wait(5)
+
 # O relógio do computador do colaborador não conta: só o do servidor
 p = start("2026-12-09T10:00:00Z")
 
@@ -130,6 +150,7 @@ async def browser_clock():
         await pg.wait_for_timeout(2500)
         locked = await pg.locator('[data-state="locked"]').count()
         ok(locked == 15, f"relógio do computador adiantado para 24 dez não desbloqueia nada (15 fechadas: {locked})")
+        ok((await pg.inner_text("[data-testid=countdown]")).strip() == "15", "contagem segue o servidor (9 dez → 15 dias até 24 dez)")
         await pg.goto(f"http://localhost:{PORT}/#dia-20")
         await pg.wait_for_timeout(2000)
         ok(await pg.locator("[data-testid=surprise-modal]").count() == 0, "link direto #dia-20 não abre uma janela futura")

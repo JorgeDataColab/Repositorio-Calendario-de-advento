@@ -10,10 +10,15 @@ export { ADVENT_DAYS as TOTAL_DAYS } from '../../shared/calendarDays'
 export type { DoorState } from '../../shared/types'
 
 /** Dias inteiros até 25 de dezembro (0 no próprio dia ou depois). */
-export function daysUntilChristmas(now: Date): number {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  const xmas = new Date(YEAR, 11, 25)
-  return Math.max(0, Math.round((xmas.getTime() - today.getTime()) / 86_400_000))
+/**
+ * Dias que faltam até 24 de dezembro (a última janela e a consoada), a partir da data
+ * do SERVIDOR («AAAA-MM-DD», hora de Lisboa). Nunca usa o relógio do computador:
+ * quem adiantar a data no portátil não vê uma contagem diferente.
+ */
+export function daysUntilDay24(serverToday: string): number {
+  const [y, m, d] = serverToday.split('-').map(Number)
+  const diff = (Date.UTC(YEAR, 11, 24) - Date.UTC(y, m - 1, d)) / 86_400_000
+  return Math.max(0, Math.round(diff))
 }
 
 /** «7 de dezembro» */

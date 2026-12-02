@@ -207,7 +207,7 @@ export function StatusRow({
         <p className="relative mt-1 flex items-baseline gap-2">
           {daysToXmas > 0 ? (
             <>
-              <span className="font-display text-5xl leading-none tabular-nums">{daysToXmas}</span>
+              <span className="font-display text-5xl leading-none tabular-nums" data-testid="countdown">{daysToXmas}</span>
               <span className="text-sm text-pine-mist/80">{daysToXmas === 1 ? 'dia para o Natal' : 'dias para o Natal'}</span>
             </>
           ) : (
