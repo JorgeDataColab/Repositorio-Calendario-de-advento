@@ -183,10 +183,13 @@ export function Hero() {
 /** Cartões de estado: progresso + contagem decrescente. */
 export function StatusRow({
   daysToXmas,
+  started,
   availableCount,
   demo,
 }: {
   daysToXmas: number
+  /** O calendário já começou (há pelo menos uma janela aberta ou disponível) */
+  started?: boolean
   availableCount: number
   demo: boolean
 }) {
@@ -198,7 +201,6 @@ export function StatusRow({
       className="relative z-10 mx-auto max-w-6xl px-5 sm:px-8"
     >
       <div className="relative overflow-hidden rounded-3xl bg-pine-deep p-5 text-cream sm:p-6">
-        <div className="absolute inset-0 opacity-[0.07] [background-image:repeating-linear-gradient(90deg,#fff_0_1px,transparent_1px_14px)]" />
         <p className="relative text-[11px] font-bold uppercase tracking-[0.2em] text-pine-mist/60">
           {daysToXmas > 0 ? 'Contagem decrescente' : 'Hoje'}
         </p>
@@ -216,7 +218,9 @@ export function StatusRow({
           {demo
             ? 'Modo demonstração: todas as janelas estão disponíveis.'
             : availableCount === 0
-              ? 'A primeira janela abre a 1 de dezembro.'
+              ? started
+                ? 'Já abriste todas as janelas disponíveis. A próxima abre amanhã.'
+                : 'A primeira janela abre a 1 de dezembro.'
               : `${availableCount} ${availableCount === 1 ? 'janela à tua espera' : 'janelas à tua espera'}.`}
         </p>
       </div>

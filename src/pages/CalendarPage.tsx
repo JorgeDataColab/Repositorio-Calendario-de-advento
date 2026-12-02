@@ -185,7 +185,7 @@ export function CalendarPage({ me, onLogout, onAdmin }: { me: Me; onLogout: () =
         </main>
       ) : (
         <>
-      <StatusRow daysToXmas={daysUntilChristmas(today ? new Date(`${today}T12:00:00`) : now)} availableCount={availableCount} demo={demo} />
+      <StatusRow daysToXmas={daysUntilChristmas(today ? new Date(`${today}T12:00:00`) : now)} availableCount={availableCount} started={(doors ?? []).some((x) => x.state !== 'locked')} demo={demo} />
 
       <main className="relative z-10 mx-auto max-w-6xl px-5 pb-16 pt-10 sm:px-8 sm:pt-12">
         {closed.closed && isAdmin && (

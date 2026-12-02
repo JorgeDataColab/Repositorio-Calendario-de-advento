@@ -93,7 +93,6 @@ export function SurpriseModal({ surprise, onClose, onNavigate, canPrev, canNext 
                   : 'bg-[linear-gradient(150deg,#3cc0aa_0%,#32ae99_40%,#193C38_100%)]'
               }`}
             >
-              <div className="absolute inset-0 opacity-[0.08] [background-image:repeating-linear-gradient(90deg,#fff_0_1px,transparent_1px_16px)]" />
               <motion.div
                 initial={{ rotate: -20, opacity: 0, scale: 0.8 }}
                 animate={{ rotate: 0, opacity: 1, scale: 1 }}

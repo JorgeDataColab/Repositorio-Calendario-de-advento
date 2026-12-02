@@ -62,9 +62,6 @@ export function RankingTab({ notify }: { notify: (m: string) => void }) {
                 r.rank === 1 ? 'bg-pine-deep text-cream' : 'border border-pine-deep/10 bg-white/70'
               }`}
             >
-              {r.rank === 1 && (
-                <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:repeating-linear-gradient(90deg,#fff_0_1px,transparent_1px_14px)]" />
-              )}
               <div className="relative flex items-start justify-between gap-3">
                 <span
                   className={`grid h-10 w-10 place-items-center rounded-full font-display text-xl ${

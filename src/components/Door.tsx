@@ -145,8 +145,6 @@ export function Door({ day, surprise, span, state, isToday, index, onReveal, onL
                 : 'bg-[linear-gradient(155deg,#3cc0aa_0%,#32ae99_45%,#2a9886_100%)]'
             }`}
           >
-            {/* textura de linhas finas */}
-            <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:repeating-linear-gradient(90deg,#fff_0_1px,transparent_1px_14px)]" />
 
             {/* ornamento */}
             <Ornament
