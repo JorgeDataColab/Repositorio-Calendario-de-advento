@@ -62,7 +62,15 @@ try:
     ok(requests.get(f"{URL}/admin").headers.get("X-Robots-Tag") == "noindex, nofollow" and requests.get(f"{URL}/api/health").headers.get("X-Robots-Tag") == "noindex, nofollow",
        "noindex no resto do site e na API")
     rb = requests.get(f"{URL}/robots.txt")
-    ok(rb.status_code == 200 and "Allow: /og-image.jpg" in rb.text, "robots.txt deixa ler a página inicial e a imagem")
+    rules = [l.strip() for l in rb.text.splitlines() if l.strip() and not l.startswith("#")]
+    ok(rb.status_code == 200 and "Allow: /" in rules and "Disallow: /" not in rules and "Disallow: /api/" in rules,
+       "robots.txt deixa ler a página (também com «?…» no fim) e a imagem; só a API fica de fora")
+    import urllib.robotparser
+    rp = urllib.robotparser.RobotFileParser(); rp.parse(rb.text.splitlines())
+    ok(all(rp.can_fetch("SkypeUriPreview", f"{URL}{u}") for u in ["/", "/?24", "/?natal=1", "/og-image.jpg?v=5"]) and not rp.can_fetch("x", f"{URL}/api/me"),
+       "leitor de pré-visualização pode ler /, /?24 e a imagem")
+    q = requests.get(f"{URL}/?24")
+    ok(q.status_code == 200 and "og-image.jpg" in q.text and "X-Robots-Tag" not in q.headers, "link com «?24» tem a imagem e não está marcado noindex")
     ok(requests.get(f"{URL}/qualquer/caminho").status_code == 200, "SPA: caminhos desconhecidos devolvem o index.html")
     og = re.search(r'property="og:image" content="([^"]+)"', idx.text)
     ok(og and og.group(1).startswith("https://") and og.group(1).split("?")[0].endswith("/og-image.jpg"), f"etiqueta og:image com URL absoluto ({og.group(1) if og else None})")
