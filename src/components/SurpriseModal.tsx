@@ -66,19 +66,21 @@ export function SurpriseModal({ surprise, onClose, onNavigate, canPrev, canNext 
     <AnimatePresence>
       {surprise && (
         <motion.div
-          className="fixed inset-0 z-50 flex items-end justify-center p-3 sm:items-center sm:p-6"
+          className="fixed inset-0 z-50 overflow-y-auto overscroll-contain"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.25 } }}
         >
-          <div className="absolute inset-0 bg-pine-deep/70 backdrop-blur-md" onClick={onClose} />
+          <div className="fixed inset-0 bg-pine-deep/70 backdrop-blur-md" onClick={onClose} />
 
+          {/* No telemóvel, uma janela com muito texto pode ser mais alta do que o ecrã: arrasta-se para ler tudo */}
+          <div className="pointer-events-none relative flex min-h-full items-end justify-center p-3 sm:items-center sm:p-6">
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-labelledby="surprise-title"
             data-testid="surprise-modal"
-            className="relative w-full max-w-lg overflow-hidden rounded-[28px] bg-cream shadow-soft"
+            className="pointer-events-auto relative my-auto w-full max-w-lg overflow-hidden rounded-[28px] bg-cream shadow-soft"
             initial={{ y: 60, scale: 0.94, opacity: 0, rotateX: 8 }}
             animate={{ y: 0, scale: 1, opacity: 1, rotateX: 0 }}
             exit={{ y: 30, scale: 0.97, opacity: 0 }}
@@ -104,19 +106,25 @@ export function SurpriseModal({ surprise, onClose, onNavigate, canPrev, canNext 
               <Burst />
 
               <div className="relative flex h-full items-end justify-between p-6 sm:p-7">
-                <div>
+                <div className="min-w-0">
                   <motion.p
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
-                    className="mb-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-pine-mist/80"
+                    className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-pine-mist/80 sm:tracking-[0.22em]"
                   >
                     {(() => {
                       const info = adventDayInfo(surprise.day)
                       return (
                         <>
                           {info.weekday}, {surprise.day} de dezembro
-                          {info.label && <span className="mt-1.5 block w-fit whitespace-nowrap rounded bg-gold px-1.5 py-px text-pine-deep">{info.label}</span>}
+                          {info.label && (
+                            <span className="mt-1.5 block w-fit whitespace-nowrap rounded bg-gold px-1.5 py-px text-pine-deep" title={info.label}>
+                              {/* no telemóvel só «Feriado», para caber */}
+                              <span className="sm:hidden">{info.holiday ? 'Feriado' : info.label}</span>
+                              <span className="hidden sm:inline">{info.label}</span>
+                            </span>
+                          )}
                         </>
                       )
                     })()}
@@ -125,7 +133,7 @@ export function SurpriseModal({ surprise, onClose, onNavigate, canPrev, canNext 
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1, type: 'spring', stiffness: 160, damping: 18 }}
-                    className="block font-display text-[5.5rem] leading-[0.8] text-cream sm:text-[7rem]"
+                    className="block font-display text-[4.5rem] leading-[0.8] text-cream sm:text-[7rem]"
                   >
                     {surprise.day}
                   </motion.span>
@@ -134,7 +142,7 @@ export function SurpriseModal({ surprise, onClose, onNavigate, canPrev, canNext 
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.3 }}
-                  className="mb-1 inline-flex items-center gap-2 rounded-full border border-cream/25 bg-cream/10 px-3 py-1.5 text-[11px] font-semibold text-cream backdrop-blur"
+                  className="mb-1 inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-cream/25 bg-cream/10 px-3 py-1.5 text-[11px] font-semibold text-cream backdrop-blur"
                 >
                   {(() => {
                     const Icon = CATEGORY_ICON[surprise.category]
@@ -168,7 +176,7 @@ export function SurpriseModal({ surprise, onClose, onNavigate, canPrev, canNext 
                   <h2
                     id="surprise-title"
                     className={`whitespace-pre-line font-display leading-[1.08] text-pine-deep ${
-                      isFinale ? 'text-[1.9rem] sm:text-[2.3rem]' : 'text-[1.4rem] font-bold tracking-[-0.015em] sm:text-[1.65rem]'
+                      isFinale ? 'text-[1.7rem] sm:text-[2.3rem]' : 'text-[1.25rem] font-bold tracking-[-0.015em] sm:text-[1.65rem]'
                     }`}
                   >
                     {isFinale ? `«${surprise.message}»` : surprise.message}
@@ -222,6 +230,7 @@ export function SurpriseModal({ surprise, onClose, onNavigate, canPrev, canNext 
               </div>
             </div>
           </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

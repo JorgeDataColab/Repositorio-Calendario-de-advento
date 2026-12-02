@@ -2,13 +2,13 @@
  * Dias úteis, fins de semana e feriados nacionais de Portugal no advento de 2026.
  * Feriados nacionais em dezembro de 2026: 1 (Restauração da Independência),
  * 8 (Imaculada Conceição) — ambos à terça-feira — e 25 (Natal).
- * O dia 24 não é feriado nacional, mas é dia de férias na Data CoLAB (COMPANY_DAYS_OFF).
+ * O dia 24 não é feriado nacional, mas é dia de férias no Data CoLAB (COMPANY_DAYS_OFF).
  */
 
 /** Número de janelas do calendário: 1 a 24 de dezembro de 2026. */
 export const ADVENT_DAYS = 24
 
-/** Dias de férias dados pela Data CoLAB (não são feriados nacionais). */
+/** Dias de férias dados pelo Data CoLAB (não são feriados nacionais). */
 export const COMPANY_DAYS_OFF: Record<string, string> = {
   '2026-12-24': 'Dia de férias',
 }

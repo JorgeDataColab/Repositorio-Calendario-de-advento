@@ -197,6 +197,18 @@ async def main():
             sw = await pg.evaluate("document.documentElement.scrollWidth")
             ok(sw <= vp[0], f"{name}: calendário sem scroll horizontal ({sw})")
             await pg.screenshot(path=SH + f"calendar-{name}.png", full_page=True)
+            if name == "mobile":
+                # janela com muito texto (dia 1) num ecrã pequeno: arrasta-se até ao fim
+                await pg.set_viewport_size({"width": 375, "height": 667})
+                await pg.locator('[data-day="1"]').click(); await pg.wait_for_timeout(2500)
+                m = pg.locator("[data-testid=surprise-modal]")
+                top0 = (await m.bounding_box())["y"]
+                await pg.mouse.wheel(0, 2000); await pg.wait_for_timeout(800)
+                box = await m.bounding_box()
+                ok(top0 >= 0 and box["y"] + box["height"] <= 667 + 1 and box["y"] < top0,
+                   f"{name}: janela do dia 1 começa visível e deixa arrastar até ao fim (topo {top0:.0f} → {box['y']:.0f})")
+                await pg.keyboard.press("Escape"); await pg.wait_for_timeout(800)
+                await pg.set_viewport_size({"width": vp[0], "height": vp[1]})
             await pg.click("[data-testid=admin-link]"); await pg.wait_for_timeout(1500)
             sw = await pg.evaluate("document.documentElement.scrollWidth")
             ok(sw <= vp[0], f"{name}: painel sem scroll horizontal ({sw})")
