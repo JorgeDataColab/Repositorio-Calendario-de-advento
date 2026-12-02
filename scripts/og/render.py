@@ -5,7 +5,7 @@ import asyncio, os
 from playwright.async_api import async_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "..", "public", "og-image.jpg")
+OUT = os.path.join(HERE, "..", "..", "public", "preview-calendario-2026.jpg")
 
 
 async def main():

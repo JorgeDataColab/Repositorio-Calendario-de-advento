@@ -67,9 +67,9 @@ const config = {
     { src: '^/(.*)$', headers: security, continue: true },
     // noindex em tudo, menos na página inicial, na imagem de pré-visualização e no robots.txt:
     // os leitores de pré-visualização (Teams, Outlook, LinkedIn…) ignoram páginas marcadas assim.
-    { src: '^/(?!$|index\\.html$|og-image\\.jpg$|robots\\.txt$).*$', headers: { 'X-Robots-Tag': 'noindex, nofollow' }, continue: true },
+    { src: '^/(?!$|index\\.html$|og-image\\.jpg$|preview-calendario-2026\\.jpg$|robots\\.txt$).*$', headers: { 'X-Robots-Tag': 'noindex, nofollow' }, continue: true },
     {
-      src: '^/og-image\\.jpg$',
+      src: '^/(og-image|preview-calendario-2026)\\.jpg$',
       headers: { 'Cache-Control': 'public, max-age=86400', 'Cross-Origin-Resource-Policy': 'cross-origin', 'Access-Control-Allow-Origin': '*' },
       continue: true,
     },
