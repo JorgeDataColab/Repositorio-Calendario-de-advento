@@ -162,12 +162,13 @@ ok(u1.get(f"{BASE}/admin/ranking").status_code == 403, "utilizador comum não v�
 
 # ---- «Reiniciar» fecha as janelas no ecrã mas não apaga pontos
 pts_before = {r["email"]: r["points"] for r in admin.get(f"{BASE}/admin/ranking").json()["rows"]}["rui@empresa.pt"]
-ok(u1.delete(f"{BASE}/progress").status_code == 200, "reiniciar progresso")
-ok(all(d["state"] != "opened" for d in u1.get(f"{BASE}/calendar").json()["doors"]), "depois de reiniciar, as janelas aparecem fechadas")
+ok(u1.delete(f"{BASE}/progress").status_code == 403, "colaborador não pode reiniciar (403)")
+ok(any(d["state"] == "opened" for d in u1.get(f"{BASE}/calendar").json()["doors"]), "o histórico do colaborador mantém-se")
+admin.post(f"{BASE}/doors/1/open", json={})
+ok(admin.delete(f"{BASE}/progress").status_code == 200, "administrador pode reiniciar")
+ok(all(d["state"] != "opened" for d in admin.get(f"{BASE}/calendar").json()["doors"]), "depois de reiniciar, as janelas do administrador aparecem fechadas")
 pts_after = {r["email"]: r["points"] for r in admin.get(f"{BASE}/admin/ranking").json()["rows"]}["rui@empresa.pt"]
-ok(pts_after == pts_before, f"«Reiniciar» não apaga pontos da classificação ({pts_before} → {pts_after})")
-u1.post(f"{BASE}/doors/9/open", json={})
-ok(any(d["state"] == "opened" for d in u1.get(f"{BASE}/calendar").json()["doors"]), "reabrir a janela depois de reiniciar")
+ok(pts_after == pts_before, f"a classificação não muda ({pts_before} → {pts_after})")
 
 # ---- ativar/desativar não apaga o nome de utilizador
 rid = [u for u in admin.get(f"{BASE}/admin/users").json()["users"] if u["email"] == "rui@empresa.pt"][0]["id"]

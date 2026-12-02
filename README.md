@@ -133,7 +133,7 @@ Para verificar o estado da API e da base de dados, abre `https://<o-teu-dominio>
 - **1 ponto** por cada dia em que a pessoa entrou.
 - **1 ponto** por cada card aberta.
 - Máximo de 48 pontos (24 dias × 2).
-- O botão «Reiniciar» do calendário volta a fechar as janelas no ecrã, mas não apaga os pontos.
+- O botão «Reiniciar» só aparece aos administradores (para testar): volta a fechar as janelas no ecrã, sem apagar pontos. Os colaboradores não podem reiniciar o histórico.
 
 **Participação**
 

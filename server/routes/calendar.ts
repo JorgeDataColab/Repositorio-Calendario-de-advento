@@ -100,8 +100,14 @@ calendarRouter.post('/doors/:day/open', async (req, res) => {
   res.json({ surprise: SURPRISES[day - 1] })
 })
 
-/** "Reiniciar a experiência": volta a fechar as janelas no ecrã, sem apagar os pontos. */
+/**
+ * "Reiniciar a experiência": volta a fechar as janelas no ecrã, sem apagar os pontos.
+ * Só para administradores (para testar); os colaboradores não podem reiniciar o histórico.
+ */
 calendarRouter.delete('/progress', async (req, res) => {
+  if (req.user!.role !== 'admin') {
+    return res.status(403).json({ error: 'Só os administradores podem reiniciar o calendário.' })
+  }
   await run('UPDATE door_opens SET closed_at = $1 WHERE user_id = $2 AND closed_at IS NULL', [isoNow(), req.user!.id])
   res.json({ ok: true })
 })

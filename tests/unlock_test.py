@@ -53,7 +53,9 @@ def check(label, fake_now, expected_open, tz=None):
         refused = [d for d, c in codes.items() if c == 403]
         ok(allowed == list(range(1, expected_open + 1)) and refused == list(range(expected_open + 1, 25)),
            f"{label}: abre 1–{expected_open}, recusa {expected_open + 1}–24 (mesmo a pedir modo demo)")
-        u.delete(f"{BASE}/progress")
+        import psycopg
+        with psycopg.connect(DBURL, autocommit=True) as c:
+            c.execute("DELETE FROM door_opens")
     finally:
         p.send_signal(signal.SIGTERM)
         p.wait(5)
@@ -101,7 +103,7 @@ try:
             txt = await pg.inner_text("[data-testid=closing]") if await pg.locator("[data-testid=closing]").count() else ""
             ok("O calendário do advento de 2026 terminou." in txt and "Feliz Ano Novo" in txt and await pg.locator("[data-testid=grid]").count() == 0,
                "ecrã de encerramento mostra a mensagem e esconde as portas")
-            ok(await pg.locator("[data-testid=reset]").count() == 0, "encerrado: sem botão «Reiniciar»")
+            ok(await pg.locator("[data-testid=reset]").count() == 0, "colaborador: sem botão «Reiniciar»")
             await pg.set_viewport_size({"width": 1280, "height": 800}); await pg.wait_for_timeout(1200)
             await pg.screenshot(path="/tmp/advento-closing.png", full_page=True)
             await pg.set_viewport_size({"width": 390, "height": 844}); await pg.wait_for_timeout(1200)
