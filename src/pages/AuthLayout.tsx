@@ -68,7 +68,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         {/* neve a cair sobre o painel */}
         <Snowfall tone="light" />
         <div className="relative flex items-center justify-between gap-4">
-          <div className="inline-flex rounded-full bg-cream px-2 py-1 pr-3">
+          <div className="inline-flex rounded-[14px] bg-cream p-1 pr-3">
             <Brand />
           </div>
           {/* Logótipo Data CoLAB em branco, no canto superior direito */}

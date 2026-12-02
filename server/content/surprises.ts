@@ -158,7 +158,7 @@ export const SURPRISES: Surprise[] = [
     category: "humor",
     title: "Oficialmente inverno",
     message: "Hoje começa oficialmente o inverno, e com ele a guerra do ar condicionado: uns querem 25 graus, outros abrem a janela.",
-    extra: { label: "Solução diplomática", text: "Camadas. Muitas camadas." },
+    extra: { label: "Solução diplomática", text: "Camadas de roupa. Muitas camadas." },
   },
   {
     day: 22,
