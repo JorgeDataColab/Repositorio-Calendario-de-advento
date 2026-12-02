@@ -2,5 +2,5 @@
 # no Teams, Outlook, WhatsApp…), com ou sem «?…» no fim. A API fica de fora.
 # O resto do site tem «X-Robots-Tag: noindex», por isso não aparece nos motores de busca.
 User-agent: *
-Allow: /
 Disallow: /api/
+Allow: /
